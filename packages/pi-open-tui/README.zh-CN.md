@@ -57,7 +57,7 @@ bun run --cwd packages/pi-open-tui pi --extension ./src/index.ts
 pi install /absolute/path/to/checkout/packages/pi-open-tui
 ```
 
-使用 `pi install npm:@wangjq4214/pi-open-tui` 安装此包。`pi install npm:pi-open-tui` 安装的是上游包，而非此 workspace 包。不要在同一个 Pi 会话中同时加载两份扩展。
+使用 `pi install npm:@wangjq4214/pi-open-tui`（不要锁定 `@X.Y.Z` 精确版本）安装此包，Pi 即可自动检测 npm `latest` 新版本并通过 `pi update --extensions` 升级（锁定 `@X.Y.Z` 会跳过自动检测；`pi install npm:pi-open-tui` 安装的是上游包，而非此 workspace 包）。不要在同一个 Pi 会话中同时加载两份扩展。
 
 ## 字体与图标
 

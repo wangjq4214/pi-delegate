@@ -64,14 +64,44 @@ export const runCommand: Run = (command, args, cwd) => {
 const request: Request = (url, init) =>
 	fetch(url, { ...init, signal: AbortSignal.timeout(60_000) });
 
+function parseStableVersion(
+	version: string,
+): [number, number, number] | undefined {
+	if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
+		return undefined;
+	}
+	const parts = version.split(".").map(Number);
+	if (parts.length !== 3 || parts.some((part) => !Number.isSafeInteger(part))) {
+		return undefined;
+	}
+	return parts as [number, number, number];
+}
+
+export function compareStableVersions(a: string, b: string): number {
+	const left = parseStableVersion(a);
+	const right = parseStableVersion(b);
+	if (!left || !right) {
+		throw new Error(
+			`Expected stable X.Y.Z versions, received ${JSON.stringify(a)} and ${JSON.stringify(b)}`,
+		);
+	}
+	for (let index = 0; index < 3; index++) {
+		if (left[index] !== right[index]) return left[index] - right[index];
+	}
+	return 0;
+}
+
+export function hasChangelogEntry(content: string, version: string): boolean {
+	for (const line of content.split(/\r?\n/)) {
+		if (!line.startsWith("## ")) continue;
+		const match = line.match(/^##\s+\[?(\d+\.\d+\.\d+)\]?(?:\s|$)/);
+		if (match?.[1] === version) return true;
+	}
+	return false;
+}
+
 export function versionFromTag(tag: string): string {
-	if (
-		!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag) ||
-		tag
-			.slice(1)
-			.split(".")
-			.some((part) => !Number.isSafeInteger(Number(part)))
-	) {
+	if (!tag.startsWith("v") || !parseStableVersion(tag.slice(1))) {
 		throw new Error(
 			`Expected a stable vX.Y.Z tag, received ${JSON.stringify(tag)}`,
 		);
@@ -88,8 +118,9 @@ export function loadPackages(root: string, tag: string): ReleasePackage[] {
 		throw new Error("Workspace root must remain private");
 	}
 	return packageDirectories.map((directory) => {
+		const packageDir = join(root, "packages", directory);
 		const manifest: Manifest = JSON.parse(
-			readFileSync(join(root, "packages", directory, "package.json"), "utf8"),
+			readFileSync(join(packageDir, "package.json"), "utf8"),
 		);
 		if (
 			manifest.name !== `@wangjq4214/${directory}` ||
@@ -121,9 +152,25 @@ export function loadPackages(root: string, tag: string): ReleasePackage[] {
 				(entry) => !/^[\w.-]+$/.test(entry) || entry === "." || entry === "..",
 			) ||
 			!manifest.files.includes("dist") ||
+			!manifest.files.includes("CHANGELOG.md") ||
 			!isDeepStrictEqual(manifest.pi?.extensions, ["./dist/index.js"])
 		) {
 			throw new Error(`${directory}: unsupported files or Pi entry contract`);
+		}
+		const changelogPath = join(packageDir, "CHANGELOG.md");
+		let changelogStat: ReturnType<typeof lstatSync>;
+		try {
+			changelogStat = lstatSync(changelogPath);
+		} catch {
+			throw new Error(`${directory}: missing CHANGELOG.md`);
+		}
+		if (changelogStat.isSymbolicLink() || !changelogStat.isFile()) {
+			throw new Error(`${directory}: CHANGELOG.md must be a regular file`);
+		}
+		if (!hasChangelogEntry(readFileSync(changelogPath, "utf8"), version)) {
+			throw new Error(
+				`${directory}: CHANGELOG.md must include a ## [${version}] entry`,
+			);
 		}
 		return {
 			directory: join(root, "packages", directory),
@@ -222,6 +269,17 @@ export function verifyTarball(
 	) {
 		throw new Error("Empty built Pi entry");
 	}
+	const changelog = run(
+		"tar",
+		["-xOzf", file, "package/CHANGELOG.md"],
+		pkg.directory,
+	);
+	if (changelog !== readFileSync(join(pkg.directory, "CHANGELOG.md"), "utf8")) {
+		throw new Error("Packed changelog differs from package changelog");
+	}
+	if (!hasChangelogEntry(changelog, pkg.manifest.version)) {
+		throw new Error("Packed changelog is missing release version entry");
+	}
 }
 
 export function verifyArtifacts(
@@ -256,6 +314,43 @@ export function packArtifacts(
 	verifyArtifacts(packages, output, run);
 }
 
+export async function latestDistTag(
+	pkg: ReleasePackage,
+	http: Request = request,
+): Promise<string | undefined> {
+	const response = await http(
+		`https://registry.npmjs.org/-/package/${encodeURIComponent(pkg.manifest.name)}/dist-tags`,
+	);
+	if (response.status === 404) return undefined;
+	if (!response.ok) {
+		throw new Error(`npm dist-tags lookup failed: HTTP ${response.status}`);
+	}
+	const body = (await response.json()) as unknown;
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		throw new Error("npm dist-tags lookup returned an invalid response");
+	}
+	const latest = (body as Record<string, unknown>).latest;
+	if (latest === undefined) return undefined;
+	if (typeof latest !== "string" || !latest.trim()) {
+		throw new Error("npm dist-tags lookup returned an invalid latest tag");
+	}
+	return latest;
+}
+
+function assertNotDowngradingLatest(
+	pkg: ReleasePackage,
+	currentLatest: string | undefined,
+): void {
+	if (currentLatest === undefined) return;
+	if (
+		parseStableVersion(currentLatest) &&
+		compareStableVersions(currentLatest, pkg.manifest.version) > 0
+	) {
+		throw new Error(
+			`Refusing to downgrade npm latest tag for ${pkg.manifest.name}: registry latest is ${currentLatest}, release is ${pkg.manifest.version}`,
+		);
+	}
+}
 export async function published(
 	pkg: ReleasePackage,
 	http: Request = request,
@@ -371,6 +466,7 @@ export async function completeRelease(
 		await jsonRequest(`${api}/${release.id}`, "PATCH", {
 			draft: false,
 			prerelease: false,
+			make_latest: "true",
 		});
 }
 
@@ -384,6 +480,16 @@ const publicationClock: PublicationClock = {
 	sleep,
 };
 
+async function isPublishedWithLatest(
+	pkg: ReleasePackage,
+	http: Request,
+): Promise<boolean> {
+	if (!(await published(pkg, http))) return false;
+	const currentLatest = await latestDistTag(pkg, http);
+	assertNotDowngradingLatest(pkg, currentLatest);
+	return currentLatest === pkg.manifest.version;
+}
+
 async function waitForPublication(
 	pkg: ReleasePackage,
 	http: Request,
@@ -392,7 +498,7 @@ async function waitForPublication(
 	// npm can accept an upload before its scanning/processing makes it public.
 	const deadline = clock.now() + 20 * 60_000;
 	let waiting = false;
-	while (!(await published(pkg, http))) {
+	while (!(await isPublishedWithLatest(pkg, http))) {
 		const remaining = deadline - clock.now();
 		if (remaining <= 0)
 			throw new Error(
@@ -421,10 +527,27 @@ export async function publishArtifacts(
 	if (!token) throw new Error("GITHUB_TOKEN is required for Release delivery");
 	verifyArtifacts(packages, output, run);
 	for (const pkg of packages) {
+		const currentLatest = await latestDistTag(pkg, http);
+		assertNotDowngradingLatest(pkg, currentLatest);
 		if (await published(pkg, http)) {
 			console.log(
 				`Already published: ${pkg.manifest.name}@${pkg.manifest.version}`,
 			);
+			if (currentLatest !== pkg.manifest.version) {
+				run(
+					"npm",
+					[
+						"dist-tag",
+						"add",
+						`${pkg.manifest.name}@${pkg.manifest.version}`,
+						"latest",
+						"--registry",
+						"https://registry.npmjs.org",
+					],
+					pkg.directory,
+				);
+				await waitForPublication(pkg, http, clock);
+			}
 			continue;
 		}
 		run(

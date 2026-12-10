@@ -55,7 +55,7 @@ bun run --filter @wangjq4214/pi-open-tui start
 pi install /absolute/path/to/checkout/packages/pi-open-tui
 ```
 
-`start` requires a build. `build:watch` rebuilds the bundle; use `/reload` in Pi afterward. Install this scoped package with `pi install npm:@wangjq4214/pi-open-tui`. `npm:pi-open-tui` refers to the upstream package, not this copy. Do not load both copies in one session.
+`start` requires a build. `build:watch` rebuilds the bundle; use `/reload` in Pi afterward. Install this scoped package without an exact `@X.Y.Z` pin (`pi install npm:@wangjq4214/pi-open-tui`) so Pi automatically detects new `latest` npm releases and upgrades via `pi update --extensions` (`npm:pi-open-tui` refers to the upstream package, not this copy; pinning `@X.Y.Z` skips automatic update checks). Do not load both copies in one session.
 
 ## Font and icons
 

@@ -30,7 +30,7 @@ pi install npm:@wangjq4214/pi-delegate
 pi install npm:@wangjq4214/pi-goal
 ```
 
-Install or update both extensions to the same release, then start Pi in your project. If one is already installed, update it instead of loading a second copy. Git and Bun are only needed for the source checkout setup below.
+Install without an exact `@X.Y.Z` pin so Pi detects new `latest` npm releases automatically, and run `pi update --extensions` to update both extensions together to the same matching release (pinning `@X.Y.Z` skips automatic update checks). If one is already installed, update it instead of loading a second copy. Git and Bun are only needed for the source checkout setup below.
 
 ## Local setup
 

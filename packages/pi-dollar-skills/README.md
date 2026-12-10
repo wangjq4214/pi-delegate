@@ -17,7 +17,7 @@ bun run --filter @wangjq4214/pi-dollar-skills build
 pi -e ./packages/pi-dollar-skills/dist/index.js
 ```
 
-The package is configured for public npm publication. Initial publication and Trusted Publisher setup are maintainer prerequisites, not actions performed by these commands. After publication, install with `pi install npm:@wangjq4214/pi-dollar-skills`. Do not load both source and bundle at once.
+The package is configured for public npm publication. Initial publication and Trusted Publisher setup are maintainer prerequisites, not actions performed by these commands. After publication, install without an exact `@X.Y.Z` pin (`pi install npm:@wangjq4214/pi-dollar-skills`) so Pi automatically detects `latest` npm releases and upgrades via `pi update --extensions` (pinning `@X.Y.Z` skips automatic update checks). Do not load both source and bundle at once.
 
 ## Interaction
 

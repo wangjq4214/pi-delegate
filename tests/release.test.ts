@@ -13,6 +13,9 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
+	compareStableVersions,
+	hasChangelogEntry,
+	latestDistTag,
 	loadPackages,
 	packageDirectories,
 	publishArtifacts,
@@ -46,7 +49,7 @@ function fixture() {
 	for (const name of packageDirectories) {
 		const cwd = join(directory, "packages", name);
 		mkdirSync(join(cwd, "dist"), { recursive: true });
-		const files = ["dist", "README.md", "README.zh-CN.md"];
+		const files = ["dist", "CHANGELOG.md", "README.md", "README.zh-CN.md"];
 		const pi: { extensions: string[]; skills?: string[] } = {
 			extensions: ["./dist/index.js"],
 		};
@@ -61,6 +64,10 @@ function fixture() {
 			mkdirSync(join(cwd, "skills/worktree"), { recursive: true });
 			writeFileSync(join(cwd, "skills/worktree/SKILL.md"), "skill");
 		}
+		writeFileSync(
+			join(cwd, "CHANGELOG.md"),
+			"# Changelog\n\n## [1.2.3] - 2026-01-01\n\n- Fixture release.\n",
+		);
 		writeFileSync(join(cwd, "README.md"), "readme");
 		writeFileSync(join(cwd, "README.zh-CN.md"), "说明");
 		writeFileSync(join(cwd, "dist/index.js"), "export default () => {};\n");
@@ -301,7 +308,10 @@ test("only a real package/version match is published; network and JSON failures 
 
 function services(f: ReturnType<typeof fixture>) {
 	const available = new Set<string>();
+	const distTags = new Map<string, string>();
+	const previousDistTags = new Map<string, string>();
 	const attempts: string[] = [];
+	const distTagAttempts: string[] = [];
 	const calls: string[] = [];
 	const sleeps: number[] = [];
 	let elapsed = 0;
@@ -313,6 +323,7 @@ function services(f: ReturnType<typeof fixture>) {
 		},
 	};
 	const uploadedAt = new Map<string, number>();
+	const distTagUpdatedAt = new Map<string, number>();
 	type FakeRelease = {
 		id: number;
 		tag_name: string;
@@ -322,21 +333,42 @@ function services(f: ReturnType<typeof fixture>) {
 	};
 	const state = {
 		release: undefined as FakeRelease | undefined,
+		lastPatchBody: undefined as Record<string, unknown> | undefined,
 		failPackage: "",
 		failUpload: 0,
 		failCreate: false,
 		failFinalize: false,
 		lookupStatus: 0,
+		distTagLookupStatus: 0,
 		visibilityDelayMs: 0,
+		distTagDelayMs: 0,
 		creates: 0,
 		uploads: 0,
 	};
 	const run: Run = (command, args, cwd) => {
 		if (command === "tar") return archiveRun(command, args, cwd);
 		expect(command).toBe("npm");
-		expect(args[0]).toBe("publish");
-		expect(args).toContain("--ignore-scripts");
 		expect(args).toContain("https://registry.npmjs.org");
+		if (args[0] === "dist-tag") {
+			expect(args[1]).toBe("add");
+			expect(args[3]).toBe("latest");
+			const spec = args[2];
+			const splitAt = spec.lastIndexOf("@");
+			const name = spec.slice(0, splitAt);
+			const version = spec.slice(splitAt + 1);
+			distTagAttempts.push(spec);
+			const previous = distTags.get(name);
+			if (previous !== undefined) {
+				previousDistTags.set(name, previous);
+			}
+			distTags.set(name, version);
+			distTagUpdatedAt.set(name, elapsed);
+			return "";
+		}
+		expect(args[0]).toBe("publish");
+		expect(args).toContain("--tag");
+		expect(args).toContain("latest");
+		expect(args).toContain("--ignore-scripts");
 		const pkg = f.packages.find((pkg) => pkg.filename === basename(args[1]));
 		if (!pkg) throw new Error("Unexpected tarball");
 		attempts.push(pkg.manifest.name);
@@ -344,6 +376,12 @@ function services(f: ReturnType<typeof fixture>) {
 			throw new Error("npm authentication/publication failed");
 		available.add(pkg.manifest.name);
 		uploadedAt.set(pkg.manifest.name, elapsed);
+		const previous = distTags.get(pkg.manifest.name);
+		if (previous !== undefined) {
+			previousDistTags.set(pkg.manifest.name, previous);
+		}
+		distTags.set(pkg.manifest.name, pkg.manifest.version);
+		distTagUpdatedAt.set(pkg.manifest.name, elapsed);
 		return "";
 	};
 	const http: Request = async (url, init) => {
@@ -351,6 +389,30 @@ function services(f: ReturnType<typeof fixture>) {
 		const method = init?.method ?? "GET";
 		calls.push(`${method} ${url}`);
 		if (parsed.hostname === "registry.npmjs.org") {
+			if (
+				parsed.pathname.startsWith("/-/package/") &&
+				parsed.pathname.endsWith("/dist-tags")
+			) {
+				if (state.distTagLookupStatus || state.lookupStatus) {
+					return new Response("", {
+						status: state.distTagLookupStatus || state.lookupStatus,
+					});
+				}
+				const name = decodeURIComponent(
+					parsed.pathname.slice("/-/package/".length, -"/dist-tags".length),
+				);
+				const updated = distTagUpdatedAt.get(name);
+				if (updated !== undefined && elapsed - updated < state.distTagDelayMs) {
+					const previous = previousDistTags.get(name);
+					return previous !== undefined
+						? Response.json({ latest: previous })
+						: new Response("", { status: 404 });
+				}
+				const latest = distTags.get(name);
+				return latest !== undefined
+					? Response.json({ latest })
+					: new Response("", { status: 404 });
+			}
 			if (state.lookupStatus)
 				return new Response("", { status: state.lookupStatus });
 			const name = decodeURIComponent(parsed.pathname.slice(1).split("/")[0]);
@@ -417,6 +479,7 @@ function services(f: ReturnType<typeof fixture>) {
 			if (state.failFinalize) return new Response("", { status: 500 });
 			if (!state.release) throw new Error("No release");
 			expect(state.release.assets).toHaveLength(4);
+			state.lastPatchBody = JSON.parse(String(init?.body));
 			state.release.draft = false;
 			return Response.json(state.release);
 		}
@@ -434,7 +497,9 @@ function services(f: ReturnType<typeof fixture>) {
 		);
 	return {
 		available,
+		distTags,
 		attempts,
+		distTagAttempts,
 		calls,
 		state,
 		run,
@@ -492,7 +557,7 @@ test("npm processing delays are polled without republishing and Release waits fo
 	const firstGitHubCall = s.calls.findIndex(
 		(call) => !call.includes("registry.npmjs.org"),
 	);
-	expect(firstGitHubCall).toBe(16); // Preflight + 404 + 404 + visible, per package.
+	expect(firstGitHubCall).toBe(24); // Preflight (dist-tags + version) + 404 + 404 + visible (version + dist-tags), per package.
 	await s.publish();
 	expect(s.attempts).toHaveLength(4);
 	expect(s.sleeps).toHaveLength(8);
@@ -797,4 +862,127 @@ test("invalid tag or missing GitHub token stops before npm and Release writes", 
 	).rejects.toThrow("GITHUB_TOKEN");
 	expect(s.attempts).toHaveLength(0);
 	expect(s.calls).toHaveLength(0);
+});
+
+test("latestDistTag handles 404, valid responses, and fails closed on errors", async () => {
+	const pkg = fixture().packages[0];
+	expect(
+		await latestDistTag(pkg, async () => new Response("", { status: 404 })),
+	).toBeUndefined();
+	expect(
+		await latestDistTag(pkg, async () => Response.json({ latest: "1.2.3" })),
+	).toBe("1.2.3");
+	expect(
+		await latestDistTag(pkg, async () => Response.json({ next: "1.2.3" })),
+	).toBeUndefined();
+	for (const status of [401, 403, 429, 500, 503]) {
+		await expect(
+			latestDistTag(pkg, async () => new Response("", { status })),
+		).rejects.toThrow(`dist-tags lookup failed: HTTP ${status}`);
+	}
+	await expect(
+		latestDistTag(pkg, async () => Response.json({ latest: 123 })),
+	).rejects.toThrow("invalid latest tag");
+	await expect(
+		latestDistTag(pkg, async () => new Response("not json")),
+	).rejects.toThrow();
+	await expect(
+		latestDistTag(pkg, async () => {
+			throw new Error("offline");
+		}),
+	).rejects.toThrow("offline");
+});
+
+test("post-publish polling waits until dist-tags.latest reflects the new version", async () => {
+	const f = fixture();
+	const s = services(f);
+	s.state.distTagDelayMs = 30_000;
+	await s.publish();
+	expect(s.attempts).toEqual(f.packages.map((pkg) => pkg.manifest.name));
+	expect(s.sleeps).toEqual(Array(8).fill(15_000));
+	expect(s.state.release?.draft).toBe(false);
+});
+
+test("retry adds missing or stale latest dist-tag without republishing and marks GitHub Release latest", async () => {
+	const f = fixture();
+	const s = services(f);
+	s.available.add(f.packages[0].manifest.name);
+	s.available.add(f.packages[1].manifest.name);
+	s.distTags.set(f.packages[0].manifest.name, "1.2.2");
+	// f.packages[1] has no latest dist-tag at all.
+	await s.publish();
+	expect(s.attempts).toEqual([
+		f.packages[2].manifest.name,
+		f.packages[3].manifest.name,
+	]);
+	expect(s.distTagAttempts).toEqual([
+		`${f.packages[0].manifest.name}@1.2.3`,
+		`${f.packages[1].manifest.name}@1.2.3`,
+	]);
+	for (const pkg of f.packages) {
+		expect(s.distTags.get(pkg.manifest.name)).toBe("1.2.3");
+	}
+	expect(s.state.lastPatchBody).toEqual({
+		draft: false,
+		prerelease: false,
+		make_latest: "true",
+	});
+});
+
+test("refuses to downgrade a newer registry latest tag and allows promoting over prerelease latest", async () => {
+	const f = fixture();
+	const s = services(f);
+	s.distTags.set(f.packages[0].manifest.name, "1.2.4");
+	await expect(s.publish()).rejects.toThrow("Refusing to downgrade");
+	expect(s.attempts).toHaveLength(0);
+	expect(s.distTagAttempts).toHaveLength(0);
+	expect(s.state.creates).toBe(0);
+
+	const f2 = fixture();
+	const s2 = services(f2);
+	s2.distTags.set(f2.packages[3].manifest.name, "0.0.0-stage");
+	expect(compareStableVersions("1.2.4", "1.2.3")).toBeGreaterThan(0);
+	await s2.publish();
+	expect(s2.distTags.get(f2.packages[3].manifest.name)).toBe("1.2.3");
+});
+
+test("validates CHANGELOG.md presence, files inclusion, and matching version heading", () => {
+	const f = fixture();
+	const pkg = f.packages[0];
+	expect(hasChangelogEntry("## [1.2.3] - 2026-01-01\n- Fix", "1.2.3")).toBe(
+		true,
+	);
+	expect(hasChangelogEntry("## 1.2.3\n- Fix", "1.2.3")).toBe(true);
+	expect(hasChangelogEntry("## [1.2.30]\n- Fix", "1.2.3")).toBe(false);
+
+	manifestChange(pkg, {
+		files: pkg.manifest.files.filter((entry) => entry !== "CHANGELOG.md"),
+	});
+	expect(() => loadPackages(f.directory, "v1.2.3")).toThrow(
+		"unsupported files",
+	);
+
+	manifestChange(pkg, { files: pkg.manifest.files });
+	writeFileSync(
+		join(pkg.directory, "CHANGELOG.md"),
+		"# Changelog\n\n## [1.2.2]\n",
+	);
+	expect(() => loadPackages(f.directory, "v1.2.3")).toThrow(
+		"CHANGELOG.md must include a ## [1.2.3] entry",
+	);
+
+	rmSync(join(pkg.directory, "CHANGELOG.md"));
+	expect(() => loadPackages(f.directory, "v1.2.3")).toThrow(
+		"missing CHANGELOG.md",
+	);
+
+	const f2 = fixture();
+	const pkg2 = f2.packages[0];
+	const alteredChangelog: Run = (command, args, cwd) =>
+		args[2] === "package/CHANGELOG.md"
+			? "# Changelog\n\n## [1.2.3]\n- Altered\n"
+			: archiveRun(command, args, cwd);
+	expect(() => verifyTarball(pkg2, "fixture.tgz", alteredChangelog)).toThrow(
+		"Packed changelog differs",
+	);
 });

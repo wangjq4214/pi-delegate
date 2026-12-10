@@ -30,7 +30,7 @@ pi-delegate 是一个 Pi TypeScript 扩展，通过 RPC 启动一次性子 agent
 pi install npm:@wangjq4214/pi-delegate
 ```
 
-npm 包包含构建后的扩展和 worktree skill，无需本地构建。
+npm 包包含构建后的扩展、`CHANGELOG.md` 和 worktree skill，无需本地构建。安装时不锁定 `@X.Y.Z` 精确版本，Pi 即可自动检测 npm `latest` 新版本；升级请运行 `pi update --extensions`（或 `pi update npm:@wangjq4214/pi-delegate`），锁定 `@X.Y.Z` 会跳过自动检测更新。
 
 ### 本地开发配置
 

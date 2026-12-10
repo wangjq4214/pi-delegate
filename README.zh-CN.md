@@ -50,6 +50,7 @@ pi install /absolute/path/to/checkout/packages/pi-delegate
 # 原有 npm 安装方式不变：
 pi install npm:@wangjq4214/pi-delegate
 ```
+安装时不锁定 `@X.Y.Z` 精确版本号，Pi 即可在启动时自动检测 npm `latest` 新版本；执行 `pi update --extensions` 即可升级（请保持 `pi-goal` 与 `pi-delegate` 版本一致）。
 
 根目录是 private workspace，不是 Pi package。各包的构建、打包和发布分别在 `packages/` 下各自目录中进行；delegate 的 manifest 保留扩展入口和随包提供的 worktree skill。
 

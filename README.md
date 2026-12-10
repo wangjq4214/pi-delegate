@@ -50,6 +50,7 @@ pi install /absolute/path/to/checkout/packages/pi-delegate
 # Existing npm installation is unchanged:
 pi install npm:@wangjq4214/pi-delegate
 ```
+Install without an exact `@X.Y.Z` suffix so Pi detects new `latest` npm releases automatically on startup; update installed packages with `pi update --extensions` (keeping `pi-goal` and `pi-delegate` on matching versions).
 
 The root is private and is not a Pi package. Build/pack/publish each package from its directory under `packages/`; delegate retains its extension entry and bundled worktree skill.
 
