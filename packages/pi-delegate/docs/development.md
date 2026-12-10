@@ -4,7 +4,7 @@
 
 ## Local setup
 
-Use Git, Bun 1.4.1 or later, and a compatible Pi host. The development dependencies pin Pi 1.1.0. Pi CLI running under Node.js requires Node.js 22.19 or later; children launched by a Bun host require `node` on `PATH`.
+Use Git, Bun 1.4.1 or later, and a compatible Pi host. The development dependencies pin Pi 1.9.0. Pi CLI running under Node.js requires Node.js 22.19 or later; children launched by a Bun host require `node` on `PATH`.
 
 From the repository root:
 
@@ -52,15 +52,15 @@ These scripts run Pi in the package directory. Reload source or rebuilt bundles 
 
 Run the following from the workspace root. For delegate-only checks, use `bun run --filter @wangjq4214/pi-delegate build`, `typecheck`, or `test`. Bare `bun test` is supported inside `packages/pi-delegate`, not at the workspace root, because fixtures use package-relative paths.
 
-| Command | Purpose |
-| --- | --- |
-| `bun run build` | Build all workspace packages; delegate emits `packages/pi-delegate/dist/index.js`. |
-| `bun run check` | Non-writing Biome formatting, lint, and import checks; warnings fail the check. |
-| `bun run check:fix .` | Format the project, apply safe lint fixes, and organize imports. |
-| `bun run format` | Apply formatting only. |
-| `bun run typecheck` | Type-check repository tests and all workspace packages. |
-| `bun run test` | Run repository tests and each package’s tests in its own directory. |
-| `bun run hooks:install` | Install or update Lefthook-managed hooks. |
+| Command                 | Purpose                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `bun run build`         | Build all workspace packages; delegate emits `packages/pi-delegate/dist/index.js`. |
+| `bun run check`         | Non-writing Biome formatting, lint, and import checks; warnings fail the check.    |
+| `bun run check:fix .`   | Format the project, apply safe lint fixes, and organize imports.                   |
+| `bun run format`        | Apply formatting only.                                                             |
+| `bun run typecheck`     | Type-check repository tests and all workspace packages.                            |
+| `bun run test`          | Run repository tests and each package’s tests in its own directory.                |
+| `bun run hooks:install` | Install or update Lefthook-managed hooks.                                          |
 
 `check:fix` also accepts individual file paths. Fixes do not use `--unsafe`; issues without safe fixes need manual changes.
 
@@ -90,7 +90,7 @@ The test suite includes:
 
 Hook tests create commits only in temporary repositories and do not change this project's index or history. Tests do not include model-call end-to-end scenarios requiring external credentials.
 
-TUI tests exercise real runtime/status APIs, task-panel keyboard/render/scroll logic and Pi's native custom-overlay focus/disposal adapter with an injected terminal driver. They are not a complete real regular/fullscreen terminal rendering, keyboard/picker or IME end-to-end workflow. Host compatibility beyond Pi 1.1.0 is not currently verified.
+TUI tests exercise real runtime/status APIs, task-panel keyboard/render/scroll logic and Pi's native custom-overlay focus/disposal adapter with an injected terminal driver. They are not a complete real regular/fullscreen terminal rendering, keyboard/picker or IME end-to-end workflow. Host compatibility beyond Pi 1.9.0 is not currently verified.
 
 Biome does not check Markdown formatting. For documentation-only changes, inspect the rendered structure, verify relative links and examples, keep the README translations aligned, and run `git diff --check`.
 
@@ -140,7 +140,6 @@ tsconfig.base.json               Shared TypeScript compiler options
 tsconfig.json                    Repository-level test type checking
 bun.lock                         Workspace dependency lockfile
 ```
-
 
 ### Delegate source ownership
 

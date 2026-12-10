@@ -36,10 +36,10 @@ The implementation checkpoint asked how to validate custom policies; the user re
 
 ### R2 — Two stages, inclusive OR triggers, and deduplication
 
-| Stage | Default elapsed running time | Default completed turns | Trigger |
-| --- | --- | --- | --- |
-| Warning | 5 minutes | 20 | Elapsed time reaches its effective threshold **OR** completed turns reach their effective threshold |
-| Urgent | 10 minutes | 40 | Elapsed time reaches its effective threshold **OR** completed turns reach their effective threshold |
+| Stage   | Default elapsed running time | Default completed turns | Trigger                                                                                             |
+| ------- | ---------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Warning | 5 minutes                    | 20                      | Elapsed time reaches its effective threshold **OR** completed turns reach their effective threshold |
+| Urgent  | 10 minutes                   | 40                      | Elapsed time reaches its effective threshold **OR** completed turns reach their effective threshold |
 
 - For each stage, “reaches” means `>=`, not strictly greater and not requiring both thresholds.
 - While the task is running, reaching either threshold triggers that stage's reminder through the delivery boundary in R6.
@@ -86,16 +86,16 @@ The implementation checkpoint asked how to validate custom policies; the user re
 
 ### Traceability
 
-| Requirements | Settled source or verified boundary | Representative verification |
-| --- | --- | --- |
-| R1 | H and confirmed validation checkpoint: parent invocation, Option A, per-value defaults, isolation, and invalid-policy rejection; A3 Decision | T3, T4, T11 |
-| R2 | H: defaults, `>=`, OR, two independent stages, once per stage | T1, T2, T3, T5 |
-| R3 | H: warning and urgent meanings; A3: instruction to finish | T1, T2, T6 |
-| R4 | H: actual-task onset and inclusive running time; L: initialization precedes task submission | T1, T6, T7 |
-| R5 | H: completed assistant-plus-tools definition; P: `turn_end` definition | T2, T8 |
-| R6 | H and A3: soft steering/no hard limits; P: steer queueing and post-tool boundary | T6, T9 |
-| R7 | H and A3: same policy for both modes; B and L: existing ownership/cancellation/cleanup | T4, T9, T10 |
-| R8 | H and A3: no status change solely from pressure, preserve results; B and L: terminal/result contract | T9, T10 |
+| Requirements | Settled source or verified boundary                                                                                                          | Representative verification |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| R1           | H and confirmed validation checkpoint: parent invocation, Option A, per-value defaults, isolation, and invalid-policy rejection; A3 Decision | T3, T4, T11                 |
+| R2           | H: defaults, `>=`, OR, two independent stages, once per stage                                                                                | T1, T2, T3, T5              |
+| R3           | H: warning and urgent meanings; A3: instruction to finish                                                                                    | T1, T2, T6                  |
+| R4           | H: actual-task onset and inclusive running time; L: initialization precedes task submission                                                  | T1, T6, T7                  |
+| R5           | H: completed assistant-plus-tools definition; P: `turn_end` definition                                                                       | T2, T8                      |
+| R6           | H and A3: soft steering/no hard limits; P: steer queueing and post-tool boundary                                                             | T6, T9                      |
+| R7           | H and A3: same policy for both modes; B and L: existing ownership/cancellation/cleanup                                                       | T4, T9, T10                 |
+| R8           | H and A3: no status change solely from pressure, preserve results; B and L: terminal/result contract                                         | T9, T10                     |
 
 ## Solution
 
@@ -107,13 +107,13 @@ The existing synchronous entry and background owner both reach `runDelegation`. 
 
 ### Necessary seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Invocation policy | Parent `delegate` call → child task execution | Stage-specific optional elapsed-time/turn values for this invocation | Task-local effective thresholds with per-value defaults; no policy/state leakage to another call (R1–R2) |
-| Initialization versus task onset | Child initialization → actual task execution | Existing initialization handshake and the actual task's beginning | Running-time/count scope that excludes startup/tool initialization (R4–R5) |
-| Execution observations | Child RPC session events and elapsed task time → pressure evaluation | Completed assistant-plus-tools boundary and elapsed running time for the same task | Independent inclusive OR eligibility and once-per-stage reminder state (R2, R4–R5) |
-| Reminder injection | Task execution owner → running child Pi conversation | Due stage and the corresponding instruction meaning | RPC steering with post-tool/pre-provider visibility opportunity, not interruption, consumption acknowledgement, or guaranteed compliance (R3, R6) |
-| Ownership and outcome | Pressure activity ↔ existing synchronous/background lifecycle and result collection | Task settlement, explicit cancellation, and ownership invalidation | Pressure bounded by existing task ownership, unchanged terminal/result meanings and cleanup (R7–R8) |
+| Seam                             | Connects                                                                            | Expects                                                                            | Provides                                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invocation policy                | Parent `delegate` call → child task execution                                       | Stage-specific optional elapsed-time/turn values for this invocation               | Task-local effective thresholds with per-value defaults; no policy/state leakage to another call (R1–R2)                                          |
+| Initialization versus task onset | Child initialization → actual task execution                                        | Existing initialization handshake and the actual task's beginning                  | Running-time/count scope that excludes startup/tool initialization (R4–R5)                                                                        |
+| Execution observations           | Child RPC session events and elapsed task time → pressure evaluation                | Completed assistant-plus-tools boundary and elapsed running time for the same task | Independent inclusive OR eligibility and once-per-stage reminder state (R2, R4–R5)                                                                |
+| Reminder injection               | Task execution owner → running child Pi conversation                                | Due stage and the corresponding instruction meaning                                | RPC steering with post-tool/pre-provider visibility opportunity, not interruption, consumption acknowledgement, or guaranteed compliance (R3, R6) |
+| Ownership and outcome            | Pressure activity ↔ existing synchronous/background lifecycle and result collection | Task settlement, explicit cancellation, and ownership invalidation                 | Pressure bounded by existing task ownership, unchanged terminal/result meanings and cleanup (R7–R8)                                               |
 
 These are correctness/ownership contracts, not new prescribed module boundaries or parent telemetry interfaces.
 
@@ -215,15 +215,15 @@ The "Source boundary", "Verification guidance", and "Out of scope and open bound
 
 Implementation: `src/pressure.ts` owns `pressureParameters`, `validatePressureInput`, `resolvePressure` (per-field defaults and the strict-greater cross-stage check), `PressureClock`, and the task-local `TaskPressure` state machine. `src/delegate.ts` registers `pressure`, resolves one policy per invocation, rejects invalid input before any child spawn through the clone-safe `__piDelegatePressureError` path, starts `TaskPressure` only after task onset, submits reminders through the shared serialized steering boundary, and disposes on settlement/abort. `src/status.ts` renders the acknowledged stage as visual-only `pressure: none / warning / urgent`.
 
-| Requirements | Evidence |
-| --- | --- |
-| R1 (defaults, overrides, validation) | `tests/pressure.test.ts` covers warning/urgent time and turn overrides, mixed partial overrides, per-field defaults, and rejection of unknown nested keys, `afterSeconds`/`afterTurns` misuse and nested value objects. `tests/pressure.integration.test.ts` `invalid cross-stage policies fail before spawning or acknowledging either mode` and `raw null/string/boolean values are rejected before host coercion in both modes` (T11). |
-| R2 (stages, OR, deduplication) | `tests/pressure.test.ts` `time first` / `turn first` / `same observation` ordering plus once-per-stage state; integration `sync elapsed OR includes a held provider, excludes initialization, deduplicates later turn triggers, and stays advisory` (T1, T3, T5). |
-| R3, R4 (intent, elapsed time) | Integration asserts a held provider counts as running time without interruption and that initialization time is excluded from the task clock (T6, T7); reminder meaning is inspected rather than literal wording. |
-| R5 (completed turns) | Integration `unfinished assistant/multiple parallel and nested tools are one completed turn, not tool/message counters` (T8). |
-| R7 (both modes, isolation) | Integration `concurrent sync/background calls keep distinct thresholds and once-per-stage state` and `background pressure survives initiating parent completion and retains normal completion/output/separate usage` (T4). |
-| R8 (advisory, no termination) | Integration `stays advisory` behavior through continued work, `cancelling the initiating background parent turn does not cancel pressure; explicit task cancel cleans continued work`, `synchronous parent abort still cancels a pressured child and awaits resource cleanup`, `fast completion clears deadlines and cannot create a new child run or late completion`, and `explicit background cancel during gated initialization removes all pre-task resources` (T9, T10). |
-| R6 delivery boundary | `tests/pressure.test.ts` covers transport refusal/timeout isolation (`Subagent pressure delivery failed: steer refused`), and `tests/rpc.test.ts` retains settlement/cancellation observation. |
+| Requirements                         | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1 (defaults, overrides, validation) | `tests/pressure.test.ts` covers warning/urgent time and turn overrides, mixed partial overrides, per-field defaults, and rejection of unknown nested keys, `afterSeconds`/`afterTurns` misuse and nested value objects. `tests/pressure.integration.test.ts` `invalid cross-stage policies fail before spawning or acknowledging either mode` and `raw null/string/boolean values are rejected before host coercion in both modes` (T11).                                      |
+| R2 (stages, OR, deduplication)       | `tests/pressure.test.ts` `time first` / `turn first` / `same observation` ordering plus once-per-stage state; integration `sync elapsed OR includes a held provider, excludes initialization, deduplicates later turn triggers, and stays advisory` (T1, T3, T5).                                                                                                                                                                                                              |
+| R3, R4 (intent, elapsed time)        | Integration asserts a held provider counts as running time without interruption and that initialization time is excluded from the task clock (T6, T7); reminder meaning is inspected rather than literal wording.                                                                                                                                                                                                                                                              |
+| R5 (completed turns)                 | Integration `unfinished assistant/multiple parallel and nested tools are one completed turn, not tool/message counters` (T8).                                                                                                                                                                                                                                                                                                                                                  |
+| R7 (both modes, isolation)           | Integration `concurrent sync/background calls keep distinct thresholds and once-per-stage state` and `background pressure survives initiating parent completion and retains normal completion/output/separate usage` (T4).                                                                                                                                                                                                                                                     |
+| R8 (advisory, no termination)        | Integration `stays advisory` behavior through continued work, `cancelling the initiating background parent turn does not cancel pressure; explicit task cancel cleans continued work`, `synchronous parent abort still cancels a pressured child and awaits resource cleanup`, `fast completion clears deadlines and cannot create a new child run or late completion`, and `explicit background cancel during gated initialization removes all pre-task resources` (T9, T10). |
+| R6 delivery boundary                 | `tests/pressure.test.ts` covers transport refusal/timeout isolation (`Subagent pressure delivery failed: steer refused`), and `tests/rpc.test.ts` retains settlement/cancellation observation.                                                                                                                                                                                                                                                                                 |
 
 Final post-format checks on Bun 1.4.1 / Pi 1.0.0: `bun test` (371 passed, 0 failed, 3712 assertions, 19 files), `bun run typecheck`, `bun run check` (Biome, error-on-warnings, 46 files) and `git diff --check` all passed.
 

@@ -34,7 +34,7 @@ import { renderReplyStatusCapsules } from "../src/reply-status-capsules.ts";
 initTheme("dark");
 
 async function fixture(t: test.TestContext, mode: "regular" | "fullscreen" = "regular") {
-	assert.equal(VERSION, "1.1.0");
+	assert.equal(VERSION, "1.9.0");
 	const cwd = await mkdtemp(join(tmpdir(), "open-tui-presentation-"));
 	const config = structuredClone(DEFAULT_CONFIG);
 	config.icons.mode = "ascii";
@@ -76,7 +76,7 @@ async function fixture(t: test.TestContext, mode: "regular" | "fullscreen" = "re
 	};
 	const tui = mode === "regular" ? new TuiMainScreen(terminal) : new TuiAltScreen(terminal);
 	presentation.startSession(true);
-	t.after(async () => { presentation.shutdown(); refresh.reset(); tui.stop(); await rm(cwd, { recursive: true, force: true }); });
+	t.after(async () => { presentation.shutdown(); refresh.reset(); tui.stop(); await rm(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
 	const component = (name: string, id: string, args: unknown, base: ToolRenderers | undefined = runner.getToolDefinition(name) ?? ({ read, bash, edit, write, grep, find, ls, codemode } as Record<string, ToolRenderers>)[name]) => {
 		const renderers = runner.resolveToolRenderers(name, () => base);
 		return new ToolExecutionComponent(name, id, args, { outputPad: 0 }, renderers, tui, cwd);

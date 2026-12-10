@@ -116,7 +116,6 @@ async function host(
 		compaction: { enabled: false },
 		retry: { enabled: false },
 		cacheWarming: "off",
-		enableInstallTelemetry: false,
 		enableAnalytics: false,
 	});
 	const resourceLoader = new DefaultResourceLoader({

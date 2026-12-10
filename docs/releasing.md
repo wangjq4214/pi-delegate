@@ -38,6 +38,7 @@ Choose a new stable version not already used by a public workspace package or an
 
 1. Edit `version` in all four `packages/*/package.json` files to the chosen `X.Y.Z`, and update the goal manifest’s `@wangjq4214/pi-delegate` dependency to the same exact version. Keep the root private. Update the lockfile with `bun install --lockfile-only` and inspect the diff.
 2. From the repository root, using Bun 1.4.1 and Node 24:
+
    ```sh
    # Set this to your actual chosen version; X.Y.Z is a placeholder.
    VERSION=X.Y.Z
@@ -51,13 +52,16 @@ Choose a new stable version not already used by a public workspace package or an
    node scripts/release.ts pack "v$VERSION"
    node scripts/release.ts verify "v$VERSION"
    ```
+
    The `validate`, `pack` and `verify` modes never publish. `pack` disables npm lifecycle scripts because workspace builds have already run; it checks actual archive manifests, allowed files, built entry, license, documentation and bundled delegate skills. `dist/release/` must contain exactly the four versioned tarballs.
 3. Complete first-publication setup if needed, configure npm trust, then commit the workflow/scripts/docs and aligned manifests/lockfile. Review and push the commit through the normal repository process.
 4. **Only when intentionally releasing**, tag that commit and push the tag:
+
    ```sh
    git tag -a "v$VERSION" -m "Release v$VERSION"
    git push origin "v$VERSION"
    ```
+
    Local tagging alone does not start Actions. Watch **Actions → Stable release**. The workflow cannot be manually dispatched to publish a branch.
 
 Do not push a tag merely to validate the workflow. Both the tag push and the initial npm publication described here are real release operations. Neither is performed by this implementation or its offline tests.

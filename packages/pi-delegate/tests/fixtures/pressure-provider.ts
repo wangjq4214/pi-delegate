@@ -5,9 +5,9 @@ import {
 	createAssistantMessageEventStream,
 	getCurrentTools,
 	type TranscriptContext,
-	Type,
 } from "@earendil-works/pi-ai";
 import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 
 export interface PressureFixtureTask {
 	id: string;

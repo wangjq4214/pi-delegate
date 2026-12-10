@@ -106,14 +106,14 @@ The mandatory same-directory statement in spec 0001 and the current runtime docu
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Invocation and admission | Parent tool call → captured task execution | Optional `cwd`, parent invocation directory, existing task inputs | Absolute per-task startup selection retained through queueing; explicit invalid-directory failure |
-| Initialization | Captured parent resources + selected directory → fresh RPC child | Stable inherited resource meanings, normal discovery/trust, validated inherited tools | Original task starts in the selected directory only after existing initialization succeeds |
-| Result ownership | Runner → synchronous caller / background owner → parent | Effective startup directory and existing outcome/output | Workspace-associated result metadata through ordinary return, query and completion paths |
-| Package resources | Package manifest → Pi skill discovery → parent | Bundled skill metadata and complete instructions | Worktree workflow available with the extension through normal skill loading |
-| Workspace/task handoff | Parent following skill → delegated child | Prepared worktree, definite baseline, explicit task/context and `cwd` | Reviewable change artifact and available report; no automatic main-workspace state transfer |
-| Integration and cleanup | Child workspace/report → parent following skill | Actual changes and verification evidence | Parent-owned integration/validation before workspace cleanup; failed/unmerged work retained separately from process cleanup |
+| Seam                     | Connects                                                         | Expects                                                                               | Provides                                                                                                                    |
+| ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Invocation and admission | Parent tool call → captured task execution                       | Optional `cwd`, parent invocation directory, existing task inputs                     | Absolute per-task startup selection retained through queueing; explicit invalid-directory failure                           |
+| Initialization           | Captured parent resources + selected directory → fresh RPC child | Stable inherited resource meanings, normal discovery/trust, validated inherited tools | Original task starts in the selected directory only after existing initialization succeeds                                  |
+| Result ownership         | Runner → synchronous caller / background owner → parent          | Effective startup directory and existing outcome/output                               | Workspace-associated result metadata through ordinary return, query and completion paths                                    |
+| Package resources        | Package manifest → Pi skill discovery → parent                   | Bundled skill metadata and complete instructions                                      | Worktree workflow available with the extension through normal skill loading                                                 |
+| Workspace/task handoff   | Parent following skill → delegated child                         | Prepared worktree, definite baseline, explicit task/context and `cwd`                 | Reviewable change artifact and available report; no automatic main-workspace state transfer                                 |
+| Integration and cleanup  | Child workspace/report → parent following skill                  | Actual changes and verification evidence                                              | Parent-owned integration/validation before workspace cleanup; failed/unmerged work retained separately from process cleanup |
 
 ## End-to-End Tests
 

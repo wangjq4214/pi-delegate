@@ -97,15 +97,15 @@ Spec 0001 remains the implemented synchronous baseline. Its wait-for-completion,
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Delegation entry | Parent model → extension | Explicit task/context, mode choice, initiating-call lifecycle | Existing synchronous final result or background task identifier without waiting for a final answer |
-| Task query/cancellation | Parent model → background-task owner | Task identifier in originating scope; query or cancellation request | Observable task status, available result/usage, or explicit cancellation and cleanup |
-| Child reconstruction and RPC | Task owner → fresh Pi child | Parent tool/config inputs, activation/discoverability, explicit task/context | Validated child capabilities, run outcome and diagnostics; owned child cleanup |
-| Completion injection | Task owner → parent Pi runtime/model | Task identity, outcome/output, current parent state and valid ownership scope | Busy-parent follow-up or idle-parent turn trigger with model-visible result |
-| Ownership lifecycle | Parent session/runtime and branch events → task owner | Exit/reload/replacement or actual `/tree` branch change | Task cancellation, cleanup, and suppression of delivery into a closing or different scope |
-| Background UI | RPC child → extension UI adapter | Selection/confirmation/input/editor request | Individual cancellation/refusal without a blocking parent dialog or forced whole-task cancellation |
-| Result/accounting representation | Child result → query/completion surfaces | Available text, diagnostics, usage, truncation/full-output references | Correlated outcome and available data; explicit parent-total accounting limitation |
+| Seam                             | Connects                                              | Expects                                                                       | Provides                                                                                           |
+| -------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Delegation entry                 | Parent model → extension                              | Explicit task/context, mode choice, initiating-call lifecycle                 | Existing synchronous final result or background task identifier without waiting for a final answer |
+| Task query/cancellation          | Parent model → background-task owner                  | Task identifier in originating scope; query or cancellation request           | Observable task status, available result/usage, or explicit cancellation and cleanup               |
+| Child reconstruction and RPC     | Task owner → fresh Pi child                           | Parent tool/config inputs, activation/discoverability, explicit task/context  | Validated child capabilities, run outcome and diagnostics; owned child cleanup                     |
+| Completion injection             | Task owner → parent Pi runtime/model                  | Task identity, outcome/output, current parent state and valid ownership scope | Busy-parent follow-up or idle-parent turn trigger with model-visible result                        |
+| Ownership lifecycle              | Parent session/runtime and branch events → task owner | Exit/reload/replacement or actual `/tree` branch change                       | Task cancellation, cleanup, and suppression of delivery into a closing or different scope          |
+| Background UI                    | RPC child → extension UI adapter                      | Selection/confirmation/input/editor request                                   | Individual cancellation/refusal without a blocking parent dialog or forced whole-task cancellation |
+| Result/accounting representation | Child result → query/completion surfaces              | Available text, diagnostics, usage, truncation/full-output references         | Correlated outcome and available data; explicit parent-total accounting limitation                 |
 
 ## End-to-End Tests
 
@@ -208,13 +208,13 @@ The Contract Boundaries paragraph above describes the original spec-only refinem
 
 Implementation: `src/background.ts` owns scope-local task IDs/controllers/results and pending delivery; `src/delegate.ts` adds `background: true`, `delegate_status`, `delegate_cancel`, model-visible completion and lifecycle hooks; `src/inheritance.ts` excludes all three parent-only capabilities from children. README documents the interfaces, cancellation and accounting limitations.
 
-| Requirements | Evidence |
-| --- | --- |
-| R1, R3, R4, R5, R7, R8 | `tests/background.integration.test.ts`: real Pi RPC parent/children prove early acknowledgement, unrelated parent work, busy/idle model consumption, query recovery, parent abort versus explicit cancellation, individual modal refusal and separate usage totals |
-| R2 | `tests/inheritance.test.ts`, actual background child registry inspection, and unchanged real inheritance/MCP/codemode regressions in `tests/delegate.integration.test.ts` |
-| R3 terminal result/output representation | `tests/background.test.ts` plus unchanged runner/output tests in `tests/rpc.test.ts`, `tests/output.test.ts` and `tests/delegate.integration.test.ts`; evidence composes the registry with its unchanged execution/formatting boundary |
-| R6 | `tests/background.lifecycle.test.ts`: actual SDK reload, runtime newSession/dispose, and acceptance during gated asynchronous tree navigation; registry tests cover completion/invalidation ordering |
-| R9 | `tests/background.tui.test.ts`: actual Pi SDK `bindExtensions({mode: "tui"})`, gated RPC children, busy-parent ordering and idle automatic model turn; RPC mode verified separately; print/JSON rejection in registry/tool tests |
+| Requirements                             | Evidence                                                                                                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1, R3, R4, R5, R7, R8                   | `tests/background.integration.test.ts`: real Pi RPC parent/children prove early acknowledgement, unrelated parent work, busy/idle model consumption, query recovery, parent abort versus explicit cancellation, individual modal refusal and separate usage totals |
+| R2                                       | `tests/inheritance.test.ts`, actual background child registry inspection, and unchanged real inheritance/MCP/codemode regressions in `tests/delegate.integration.test.ts`                                                                                          |
+| R3 terminal result/output representation | `tests/background.test.ts` plus unchanged runner/output tests in `tests/rpc.test.ts`, `tests/output.test.ts` and `tests/delegate.integration.test.ts`; evidence composes the registry with its unchanged execution/formatting boundary                             |
+| R6                                       | `tests/background.lifecycle.test.ts`: actual SDK reload, runtime newSession/dispose, and acceptance during gated asynchronous tree navigation; registry tests cover completion/invalidation ordering                                                               |
+| R9                                       | `tests/background.tui.test.ts`: actual Pi SDK `bindExtensions({mode: "tui"})`, gated RPC children, busy-parent ordering and idle automatic model turn; RPC mode verified separately; print/JSON rejection in registry/tool tests                                   |
 
 Read-only review/check initially reproduced two defects: delivery stranded after eventless idle transitions, and tasks accepted during asynchronous navigation surviving branch commit. Fixes add pending-delivery retries and navigation-commit invalidation. Real RPC abort/clear_queue and actual SDK navigation-window regressions pass; follow-up review/check found zero confirmed blockers.
 

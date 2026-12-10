@@ -380,7 +380,7 @@ function handleSettingChange(
 }
 
 interface SettingsUiHandle extends Focusable {
-	render: (width: number) => string[];
+	render: (width: number) => readonly string[];
 	invalidate: () => void;
 	handleInput: (data: string) => void;
 }
@@ -396,7 +396,7 @@ class SettingsUi implements SettingsUiHandle {
 	private readonly onChange: (config: OpenTuiConfig) => void;
 	private readonly onClose: () => void;
 	private cachedWidth: number | undefined;
-	private cachedLines: string[] | undefined;
+	private cachedLines: readonly string[] | undefined;
 	private compact = false;
 	private editing: { field: BorderTextField; input: Input; error?: string } | undefined;
 	private hasFocus = false;
@@ -590,7 +590,7 @@ class SettingsUi implements SettingsUiHandle {
 		this.invalidate();
 	}
 
-	render(width: number): string[] {
+	render(width: number): readonly string[] {
 		const compact = width <= 60;
 		if (compact !== this.compact) {
 			this.compact = compact;

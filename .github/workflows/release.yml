@@ -3,7 +3,7 @@ name: Stable release
 on:
   push:
     tags:
-      - 'v[0-9]*'
+      - "v[0-9]*"
 
 permissions:
   contents: read
@@ -26,10 +26,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.1'
+          bun-version: "1.4.1"
       - name: Validate stable tag and public package versions
         run: node scripts/release.ts validate "$RELEASE_TAG"
       - run: bun install --frozen-lockfile
@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
       - name: Install OIDC-capable npm
         run: npm install --global npm@11
       - uses: actions/download-artifact@v4

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, test } from "bun:test";
-import type { Static } from "@earendil-works/pi-ai";
+import type { Static } from "typebox";
 import { Value } from "typebox/value";
 import {
 	type PressureClock,

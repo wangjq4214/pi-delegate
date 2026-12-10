@@ -4,9 +4,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import {
 	type AssistantMessage,
 	createAssistantMessageEventStream,
-	Type,
 } from "@earendil-works/pi-ai";
 import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import type { TaskPage } from "../../src/tasks.ts";
 
 export default function fixture(pi: ExtensionAPI): void {

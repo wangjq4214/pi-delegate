@@ -39,12 +39,12 @@ The parent submits the explicit task and optional context over RPC and consumes 
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Delegation tool | Parent model → extension | Task text, optional supplementary context, call cancellation | Final child text on success; explicit failure or cancellation |
-| Tool reconstruction | Parent tool/resource configuration → child initialization | Reconstructible sources, initialization configuration, activation and exposure information | Reinitialized tool capabilities with parent activation state and discoverability, excluding delegation; explicit error for unsupported reconstruction |
-| Registration boundary | Extension loading → parent/child runtime | Reliable distinction between the parent and this tool's launched children | Delegation registered only in the parent and unreachable in launched children |
-| Pi RPC lifecycle | Delegation owner → Pi child process | JSONL commands and events; explicit task/context; process and cancellation lifecycle | Observable task completion, final text, run failures, and child cleanup |
+| Seam                  | Connects                                                  | Expects                                                                                    | Provides                                                                                                                                              |
+| --------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Delegation tool       | Parent model → extension                                  | Task text, optional supplementary context, call cancellation                               | Final child text on success; explicit failure or cancellation                                                                                         |
+| Tool reconstruction   | Parent tool/resource configuration → child initialization | Reconstructible sources, initialization configuration, activation and exposure information | Reinitialized tool capabilities with parent activation state and discoverability, excluding delegation; explicit error for unsupported reconstruction |
+| Registration boundary | Extension loading → parent/child runtime                  | Reliable distinction between the parent and this tool's launched children                  | Delegation registered only in the parent and unreachable in launched children                                                                         |
+| Pi RPC lifecycle      | Delegation owner → Pi child process                       | JSONL commands and events; explicit task/context; process and cancellation lifecycle       | Observable task completion, final text, run failures, and child cleanup                                                                               |
 
 ### Technical verification boundary
 
@@ -116,15 +116,15 @@ Local reference sources:
 
 Implementation: `src/index.ts` registers delegation only for the parent; `src/inheritance.ts` captures resource sources and tool state; `src/child.ts` validates readiness/restores activation; `src/delegate.ts` owns task/result semantics and per-call resources; `src/rpc.ts` owns JSONL framing, cancellation, process failure, and shutdown.
 
-| Outcome | Evidence |
-| --- | --- |
-| Parent-only registration and complete exclusion from the child's tool registry | `tests/inheritance.test.ts` registration assertions and real child registry assertions in `tests/delegate.integration.test.ts` |
-| Conventional extension reload, including hook-only extensions and visible flags | Real Pi CLI tests for explicit extension paths and settings-based discovery in `tests/delegate.integration.test.ts` |
-| Built-in workspace tools and child-local extension/MCP execution | Real built-in read, tool_search/codemode, and separate child-owned MCP process tests |
-| Activation and discoverability preserved | Snapshot validation tests plus real inactive/deferred-tool discovery and execution |
-| Unsupported runtime-only source fails explicitly | `tests/inheritance.test.ts`; schema/exposure mismatch and missing-tool validation are also covered |
-| Fresh sessions, explicit task/context, final text, usage | Concurrent real children with distinct PIDs/session IDs, no parent-history copy, and delegated usage assertions |
-| Failure, cancellation, cleanup, acceptance-versus-completion | `tests/rpc.test.ts` controlled-process scenarios plus real model failure and parent shutdown integration tests |
+| Outcome                                                                         | Evidence                                                                                                                       |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Parent-only registration and complete exclusion from the child's tool registry  | `tests/inheritance.test.ts` registration assertions and real child registry assertions in `tests/delegate.integration.test.ts` |
+| Conventional extension reload, including hook-only extensions and visible flags | Real Pi CLI tests for explicit extension paths and settings-based discovery in `tests/delegate.integration.test.ts`            |
+| Built-in workspace tools and child-local extension/MCP execution                | Real built-in read, tool_search/codemode, and separate child-owned MCP process tests                                           |
+| Activation and discoverability preserved                                        | Snapshot validation tests plus real inactive/deferred-tool discovery and execution                                             |
+| Unsupported runtime-only source fails explicitly                                | `tests/inheritance.test.ts`; schema/exposure mismatch and missing-tool validation are also covered                             |
+| Fresh sessions, explicit task/context, final text, usage                        | Concurrent real children with distinct PIDs/session IDs, no parent-history copy, and delegated usage assertions                |
+| Failure, cancellation, cleanup, acceptance-versus-completion                    | `tests/rpc.test.ts` controlled-process scenarios plus real model failure and parent shutdown integration tests                 |
 
 Final integrated checks: `bun test` (35 passed, 0 failed), `bun run typecheck`, `bun run check`, and `git diff --check` passed after formatting. Frozen-lockfile dependency installation also passed without changes. Real-host tests use Pi 1.0.0 with an isolated deterministic provider and local MCP server, not an external model service. Arbitrary host-only initialization state and other Pi versions remain outside the verified compatibility claim.
 

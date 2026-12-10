@@ -3,9 +3,9 @@ import { join } from "node:path";
 import {
 	type AssistantMessage,
 	createAssistantMessageEventStream,
-	Type,
 } from "@earendil-works/pi-ai";
 import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 
 /** Local-only provider: files gate model settlement, never timing thresholds. */
 export default function backgroundProvider(pi: ExtensionAPI): void {

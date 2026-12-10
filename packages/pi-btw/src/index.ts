@@ -106,7 +106,10 @@ interface View {
 // Optional synchronous presentation handshake; neither extension imports the other.
 interface SideChatPresentation {
 	userKey: string;
-	user(width: number, render: (width: number) => string[]): string[];
+	user(
+		width: number,
+		render: (width: number) => readonly string[],
+	): readonly string[];
 	composer(
 		width: number,
 		rows: number,
@@ -298,9 +301,11 @@ export default function btw(pi: ExtensionAPI): void {
 										: wrapTextWithAnsi(question, w).map((line) =>
 												theme.fg("userMessageText", line),
 											);
-								const lines = style
-									? style.user(inner, renderUser)
-									: renderUser(inner);
+								const lines = [
+									...(style
+										? style.user(inner, renderUser)
+										: renderUser(inner)),
+								];
 								if (
 									turn.finishedAt !== undefined &&
 									turn.status !== "completed"

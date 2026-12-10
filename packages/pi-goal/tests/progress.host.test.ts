@@ -62,7 +62,7 @@ function stableObservation(value: unknown): unknown {
 		),
 	);
 }
-// Real Pi 1.1.0 RPC, real goal controller, real delegate execution/records, local
+// Real Pi 1.9.0 RPC, real goal controller, real delegate execution/records, local
 // deterministic provider. RPC does not mount GoalProgressView: these assertions
 // establish the structured consumer seam, NOT TUI rendering/compact-row visibility.
 for (const built of [false, true])

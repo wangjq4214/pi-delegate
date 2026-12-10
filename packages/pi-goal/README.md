@@ -20,7 +20,7 @@ Both goal and delegate must be loaded in the same parent session; installing an 
 
 - Git and Bun 1.4.1 or later for local setup.
 - Node.js 22.19 or later; `node` must be available on `PATH` when a Bun-hosted Pi launches delegate children.
-- A compatible Pi host: full integration tests use Pi 1.1.0, and the first release was smoke-tested for installation and command registration on Pi 1.5.2.
+- A compatible Pi host: full integration tests use Pi 1.9.0, and the first release was smoke-tested for installation and command registration on Pi 1.5.2.
 - Both compatible extensions (including delegate's invocation-progress capability), plus a dialog-capable TUI or participating RPC client for creation confirmation.
 
 ## Install from npm

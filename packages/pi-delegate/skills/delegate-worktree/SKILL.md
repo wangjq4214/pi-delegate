@@ -1,4 +1,5 @@
 ---
+
 name: delegate-worktree
 description: Prepare independent Git worktrees for delegated modifications with pi-delegate cwd, then review and integrate actual changes before cleanup. Use for parallel coding tasks that need separate working files.
 ---

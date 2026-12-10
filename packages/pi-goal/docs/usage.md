@@ -28,14 +28,14 @@ Cancel or dismiss the selection to abandon the proposal. New input, draft change
 
 ## Commands
 
-| Command | Behavior |
-| --- | --- |
-| `/goal <natural-language objective>` | Begin draft discussion while the parent is idle. |
-| `/goal` or `/goal status` | Show current draft, goal state, runtime activity, and reinspection status. |
-| `/goal list` | List globally saved goals and report damaged records separately. |
-| `/goal status <goal-id>` | Read a saved record without starting it. |
-| `/goal pause` | Revoke goal scheduling, cancel owned work, wait for cleanup, and discard any draft. |
-| `/goal resume <goal-id> <allowance>` | Explicitly resume a saved unfinished goal with a new positive integer allowance. |
+| Command                              | Behavior                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| `/goal <natural-language objective>` | Begin draft discussion while the parent is idle.                                    |
+| `/goal` or `/goal status`            | Show current draft, goal state, runtime activity, and reinspection status.          |
+| `/goal list`                         | List globally saved goals and report damaged records separately.                    |
+| `/goal status <goal-id>`             | Read a saved record without starting it.                                            |
+| `/goal pause`                        | Revoke goal scheduling, cancel owned work, wait for cleanup, and discard any draft. |
+| `/goal resume <goal-id> <allowance>` | Explicitly resume a saved unfinished goal with a new positive integer allowance.    |
 
 Status and list use readable native notifications, with the host's Unicode wrapping and active theme rather than a dedicated dashboard. `/goal list` shows objective summaries, copyable exact IDs, saved status, accepted/total item counts and working directories. Damaged records appear separately without hiding valid goals; overall store errors are not reported as an empty list.
 
@@ -59,12 +59,12 @@ The widget belongs to this runtime, not a saved globally selected goal. Navigati
 
 The allowance is a positive safe integer shared by goal-initiated dispatches:
 
-| Dispatch | Charge |
-| --- | --- |
-| Initial coordinator | One unit. |
+| Dispatch                                          | Charge    |
+| ------------------------------------------------- | --------- |
+| Initial coordinator                               | One unit. |
 | Each extension-requested coordinator continuation | One unit. |
-| Each worker attempt | One unit. |
-| Each independent reviewer attempt | One unit. |
+| Each worker attempt                               | One unit. |
+| Each independent reviewer attempt                 | One unit. |
 
 Planning, status reads, evidence acceptance, and reinspection are not separate dispatch charges. Existing within-run host/tool turns are not individually counted either. This is **not** a total model-request, token, monetary, wall-clock, or process-stop ceiling.
 
@@ -90,29 +90,29 @@ Worker `completed` means an execution outcome, not acceptance. The coordinator m
 
 ### Tool reference
 
-| Tool | Parameters | Responsibility |
-| --- | --- | --- |
-| `goal_propose` | `draftId`, `objective`, nonempty `criteria`, `allowance` | Submit the current draft for native Start/Cancel confirmation. The draft ID comes from current draft context, not a user-authored schema. |
-| `goal_status` | Optional `id` | Read the current report or a saved goal by exact ID. |
-| `goal_plan` | Nonempty `items: [{ id, title, acceptance }]`, `checkpoint` | Upsert logical work items and a progress checkpoint; does not execute or accept them. |
-| `goal_work` | `itemId`, `task`, optional settings below | Run one already planned item through delegate. |
-| `goal_accept` | `itemId`, `evidence: string[]`, `artifacts: string[]` | Record the parent's evidence assessment and relevant files. Requires nonempty evidence; does not complete the goal. |
-| `goal_review` | `{}` | Run a fresh independent reviewer after all items have acceptance evidence. |
-| `goal_reinspect` | `evidence: string[]`, `artifacts: string[]` | Record actual recovery findings before resumed work, acceptance, or review. Requires nonempty evidence. |
-| `goal_block` | `reason` | Pause with a concrete blocker, preserving progress and effects. |
+| Tool             | Parameters                                                  | Responsibility                                                                                                                            |
+| ---------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `goal_propose`   | `draftId`, `objective`, nonempty `criteria`, `allowance`    | Submit the current draft for native Start/Cancel confirmation. The draft ID comes from current draft context, not a user-authored schema. |
+| `goal_status`    | Optional `id`                                               | Read the current report or a saved goal by exact ID.                                                                                      |
+| `goal_plan`      | Nonempty `items: [{ id, title, acceptance }]`, `checkpoint` | Upsert logical work items and a progress checkpoint; does not execute or accept them.                                                     |
+| `goal_work`      | `itemId`, `task`, optional settings below                   | Run one already planned item through delegate.                                                                                            |
+| `goal_accept`    | `itemId`, `evidence: string[]`, `artifacts: string[]`       | Record the parent's evidence assessment and relevant files. Requires nonempty evidence; does not complete the goal.                       |
+| `goal_review`    | `{}`                                                        | Run a fresh independent reviewer after all items have acceptance evidence.                                                                |
+| `goal_reinspect` | `evidence: string[]`, `artifacts: string[]`                 | Record actual recovery findings before resumed work, acceptance, or review. Requires nonempty evidence.                                   |
+| `goal_block`     | `reason`                                                    | Pause with a concrete blocker, preserving progress and effects.                                                                           |
 
 Work-item IDs use 1–80 ASCII letters, digits, underscores, or hyphens, and must be distinct within a plan call. Titles, acceptance conditions, and checkpoints must be nonblank. Upserts preserve existing items omitted from the call; they are not a replacement or deletion operation. Changing an item's title or acceptance condition resets it to pending and invalidates prior goal review.
 
 ### goal_work
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `itemId` | Yes | Exact ID of a planned work item. |
-| `task` | Yes | Nonblank bounded task instructions. |
-| `context` | No | Additional explicit context; the parent's entire conversation is not copied. |
-| `budget` | No | `{ maxSeconds?, maxTurns? }` for this worker only. Seconds must be positive and finite; turns a positive integer. Omitted dimensions are unlimited. |
-| `model` | No | Exact `{ provider, id }` selection supported by delegate; omission inherits the current parent selection. |
-| `thinkingLevel` | No | `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; omission inherits the parent level, subject to native model capability adjustment. |
+| Parameter       | Required | Meaning                                                                                                                                             |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `itemId`        | Yes      | Exact ID of a planned work item.                                                                                                                    |
+| `task`          | Yes      | Nonblank bounded task instructions.                                                                                                                 |
+| `context`       | No       | Additional explicit context; the parent's entire conversation is not copied.                                                                        |
+| `budget`        | No       | `{ maxSeconds?, maxTurns? }` for this worker only. Seconds must be positive and finite; turns a positive integer. Omitted dimensions are unlimited. |
+| `model`         | No       | Exact `{ provider, id }` selection supported by delegate; omission inherits the current parent selection.                                           |
+| `thinkingLevel` | No       | `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; omission inherits the parent level, subject to native model capability adjustment.    |
 
 The goal's saved cwd is supplied automatically; there is no per-item cwd override or background flag. The tool waits for the synchronous delegate invocation, including admission and cleanup. Workers share delegate's runtime capacity with ordinary delegations. Goal supplies the overall objective, criteria, and selected item as context alongside any additional instructions.
 
@@ -120,10 +120,10 @@ Example agent parameters, after planning an item named `parser-fix`:
 
 ```json
 {
-  "itemId": "parser-fix",
-  "task": "Fix the parser regression, add the reproduction test, and run the parser test suite. Report changed files, commands, results, and unfinished work.",
-  "context": "Keep unrelated parser behavior unchanged; do not commit or release.",
-  "budget": { "maxSeconds": 180, "maxTurns": 12 }
+	"itemId": "parser-fix",
+	"task": "Fix the parser regression, add the reproduction test, and run the parser test suite. Report changed files, commands, results, and unfinished work.",
+	"context": "Keep unrelated parser behavior unchanged; do not commit or release.",
+	"budget": { "maxSeconds": 180, "maxTurns": 12 }
 }
 ```
 
@@ -135,11 +135,11 @@ After inspecting the real outputs, the parent can record evidence such as:
 
 ```json
 {
-  "itemId": "parser-fix",
-  "evidence": [
-    "Inspected the reproduction assertion and parser changes; the targeted test command passed."
-  ],
-  "artifacts": ["src/parser.ts", "tests/parser.test.ts"]
+	"itemId": "parser-fix",
+	"evidence": [
+		"Inspected the reproduction assertion and parser changes; the targeted test command passed."
+	],
+	"artifacts": ["src/parser.ts", "tests/parser.test.ts"]
 }
 ```
 
@@ -171,14 +171,14 @@ See [persistence and recovery](runtime.md#persistence-and-recovery) for storage 
 
 ## Troubleshooting
 
-| Symptom | What to check |
-| --- | --- |
-| Delegate integration unavailable or incompatible | Load both extensions once, build delegate's public `/api` entry first, and use the supported workspace versions. Installing the dependency alone does not load delegate. |
-| Parent is busy or another goal is active | Wait for idle; pause the existing goal before starting/resuming another. |
-| Confirmation unavailable, cancelled, or stale | Use a dialog-capable TUI or participating RPC client; submit a current draft and choose Start. Do not bypass confirmation with JSON or chat assent. |
-| Allowance exhausted | Inspect retained progress and explicitly resume with another finite allowance if further work is authorized. |
-| Recovery reinspection required | Inspect current files, tests, artifacts, and previous effects, then record findings with `goal_reinspect`. |
-| Saved cwd mismatches or evidence is missing | Return to the saved project and investigate missing files. Do not substitute the current directory or claim unavailable evidence is verified. |
-| Journal corruption or ownership conflict | Stop competing owners, preserve/back up the record, and investigate the reported error. Do not delete uncertain locks or automatically rewrite the journal. There is no repair command yet. |
+| Symptom                                          | What to check                                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Delegate integration unavailable or incompatible | Load both extensions once, build delegate's public `/api` entry first, and use the supported workspace versions. Installing the dependency alone does not load delegate.                    |
+| Parent is busy or another goal is active         | Wait for idle; pause the existing goal before starting/resuming another.                                                                                                                    |
+| Confirmation unavailable, cancelled, or stale    | Use a dialog-capable TUI or participating RPC client; submit a current draft and choose Start. Do not bypass confirmation with JSON or chat assent.                                         |
+| Allowance exhausted                              | Inspect retained progress and explicitly resume with another finite allowance if further work is authorized.                                                                                |
+| Recovery reinspection required                   | Inspect current files, tests, artifacts, and previous effects, then record findings with `goal_reinspect`.                                                                                  |
+| Saved cwd mismatches or evidence is missing      | Return to the saved project and investigate missing files. Do not substitute the current directory or claim unavailable evidence is verified.                                               |
+| Journal corruption or ownership conflict         | Stop competing owners, preserve/back up the record, and investigate the reported error. Do not delete uncertain locks or automatically rewrite the journal. There is no repair command yet. |
 
 All goal bookkeeping lives outside the project under the resolved global agent root. Treat records as sensitive task/result data. Read [runtime and safety](runtime.md) before relying on cancellation, review, or storage as an isolation guarantee.

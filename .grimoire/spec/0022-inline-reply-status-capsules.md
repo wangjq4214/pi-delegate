@@ -17,19 +17,19 @@
 
 Use explicit Markdown markers of the form `**[category: label]**`, with a shared set of category keys regardless of the reply language. The model guidance uses only this format and asks for short, meaningful labels without presenting unverified work as successful.
 
-| Category key | Example marker | Capsule in Text icon mode |
-| --- | --- | --- |
-| `success` | `**[success: Tests passed 3/3]**` | Green, `✓ Tests passed 3/3` |
-| `failure` | `**[failure: Build failed]**` | Red, `× Build failed` |
-| `warning` | `**[warning: End-to-end tests not run]**` | Yellow, `! End-to-end tests not run` |
-| `action` | `**[action: Confirm the release version]**` | Blue, `→ Confirm the release version` |
+| Category key | Example marker                              | Capsule in Text icon mode             |
+| ------------ | ------------------------------------------- | ------------------------------------- |
+| `success`    | `**[success: Tests passed 3/3]**`           | Green, `✓ Tests passed 3/3`           |
+| `failure`    | `**[failure: Build failed]**`               | Red, `× Build failed`                 |
+| `warning`    | `**[warning: End-to-end tests not run]**`   | Yellow, `! End-to-end tests not run`  |
+| `action`     | `**[action: Confirm the release version]**` | Blue, `→ Confirm the release version` |
 
 The same category can display different labels in different markers. Only typed markers can render as capsules. Old fixed-label markers such as `**[Success]**` and `**[成功]**` remain ordinary Markdown even when capsules are enabled. Do not migrate or rewrite saved replies.
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Preferences and guidance | Open TUI Features → rendering and model instructions | Independent enablement and icon choice; the existing Open TUI settings mechanism | One switch governs display and guidance for typed markers only; icon choice changes presentation only |
-| Reply rendering | Pi Assistant Markdown → Open TUI transform → terminal | Complete typed markers in Assistant body Markdown | Category selects style; label supplies visible text; unaffected content passes through |
+| Seam                     | Connects                                              | Expects                                                                          | Provides                                                                                              |
+| ------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Preferences and guidance | Open TUI Features → rendering and model instructions  | Independent enablement and icon choice; the existing Open TUI settings mechanism | One switch governs display and guidance for typed markers only; icon choice changes presentation only |
+| Reply rendering          | Pi Assistant Markdown → Open TUI transform → terminal | Complete typed markers in Assistant body Markdown                                | Category selects style; label supplies visible text; unaffected content passes through                |
 
 Pi 1.1.0, the [workspace development pin](../../packages/pi-open-tui/package.json), exposes `registerMarkdownTransformer`; the inspected SDK declares message type, streaming state and available width, and the native Assistant component calls it for body Markdown. This is the public integration seam, not evidence that the complete capsule styling has already been verified through it. A host without the usable capability keeps native presentation. The [User layout adapter](../adr/0020-instance-local-user-message-layout-adaptation.md) remains unchanged and does not provide an Assistant patching exception. Preserve existing preferences on upgrade, consistent with [ADR 0023](../adr/0023-independent-user-and-tool-presentation-configuration.md).
 

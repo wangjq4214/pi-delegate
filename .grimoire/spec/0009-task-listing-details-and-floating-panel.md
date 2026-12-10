@@ -164,69 +164,79 @@ Expose bounded summaries through `delegate_list` and enriched detail/result acce
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Acceptance/identity | Validated invocation → task records and execution owner | Accepted mode/title, captured configuration/cwd, owning scope | Exact query identity, correlated numeric label, stable metadata before queue/execution; no invented accepted task for a rejected call |
-| Execution observations | Admission/shared runner → task records → tools/Agents/overlay | Actual onset/settlement, phase, completed-turn/tool events, effective startup confirmation and pressure receipts | Consistent state/time/turn/activity/configuration across views, explicit unknowns and no cross-task leakage |
-| Query/list boundary | Parent tools → current-scope records | Exact identifier or grouping/page request | Bounded summaries or on-demand details/results without launch, control, inference or duplicate charging |
-| Synchronous return | Record/runner → initiating synchronous invocation | Existing final result/output/usage and correlated identifier | Additive read identity while retaining call-owned cancellation, blocking return and no background notification |
-| Background operations | Panel/tool → background owner → runner-owned narrow controls | Exact scoped taskId, action text/confirmation, current readiness/lifetime | Existing cleanup-aware cancellation and truthful steering receipts; no synchronous control or terminal restart |
-| Result and delivery | Runner/background delivery → records/query/result page | Available output/diagnostics/artifact metadata and observed delivery outcome | Retained result access independent of notification, separate execution/delivery facts |
-| Accounting | Runner/owners → existing usage ledger and task records | Latest cumulative snapshots/final reconciliation | Existing separate delegated accounting and display-only observations, including established late cleanup reconciliation |
-| Terminal interaction | User command → Pi custom overlay → current-scope records/operations | TUI mode, active theme/width/focus, keyboard input and live observations | Padded floating list/detail flow, bounded scrolling, stable selection, close/focus restoration and disposed subscriptions |
-| Scope lifecycle | Session/runtime/branch boundaries → records, overlay and existing owners | Existing invalidation/closing events and possibly late old callbacks | Forgotten old handles/views, guarded actions/observations, preserved execution cleanup and no result migration |
-| Parent-only reconstruction | Tool registration/inheritance → fresh child initialization | Updated delegation capability set | Listing/control unavailable to children, including through discovery/nested calls |
+| Seam                       | Connects                                                                 | Expects                                                                                                          | Provides                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Acceptance/identity        | Validated invocation → task records and execution owner                  | Accepted mode/title, captured configuration/cwd, owning scope                                                    | Exact query identity, correlated numeric label, stable metadata before queue/execution; no invented accepted task for a rejected call |
+| Execution observations     | Admission/shared runner → task records → tools/Agents/overlay            | Actual onset/settlement, phase, completed-turn/tool events, effective startup confirmation and pressure receipts | Consistent state/time/turn/activity/configuration across views, explicit unknowns and no cross-task leakage                           |
+| Query/list boundary        | Parent tools → current-scope records                                     | Exact identifier or grouping/page request                                                                        | Bounded summaries or on-demand details/results without launch, control, inference or duplicate charging                               |
+| Synchronous return         | Record/runner → initiating synchronous invocation                        | Existing final result/output/usage and correlated identifier                                                     | Additive read identity while retaining call-owned cancellation, blocking return and no background notification                        |
+| Background operations      | Panel/tool → background owner → runner-owned narrow controls             | Exact scoped taskId, action text/confirmation, current readiness/lifetime                                        | Existing cleanup-aware cancellation and truthful steering receipts; no synchronous control or terminal restart                        |
+| Result and delivery        | Runner/background delivery → records/query/result page                   | Available output/diagnostics/artifact metadata and observed delivery outcome                                     | Retained result access independent of notification, separate execution/delivery facts                                                 |
+| Accounting                 | Runner/owners → existing usage ledger and task records                   | Latest cumulative snapshots/final reconciliation                                                                 | Existing separate delegated accounting and display-only observations, including established late cleanup reconciliation               |
+| Terminal interaction       | User command → Pi custom overlay → current-scope records/operations      | TUI mode, active theme/width/focus, keyboard input and live observations                                         | Padded floating list/detail flow, bounded scrolling, stable selection, close/focus restoration and disposed subscriptions             |
+| Scope lifecycle            | Session/runtime/branch boundaries → records, overlay and existing owners | Existing invalidation/closing events and possibly late old callbacks                                             | Forgotten old handles/views, guarded actions/observations, preserved execution cleanup and no result migration                        |
+| Parent-only reconstruction | Tool registration/inheritance → fresh child initialization               | Updated delegation capability set                                                                                | Listing/control unavailable to children, including through discovery/nested calls                                                     |
 
 ## End-to-End Tests
 
 These are required future acceptance scenarios, not executed tests or claims that the feature exists.
 
 ### T1 — Rediscover queued, active and ended work in both modes (R1–R4)
+
 - **Given:** Controlled synchronous/background tasks with distinguishable titles, occupied admission capacity and terminal outcomes covering completed/incomplete/failed/cancelled.
 - **When:** The parent lists without remembered IDs and queries selected returned IDs, including while a synchronous call is pending.
 - **Then:** Accepted tasks in both modes are discoverable with correct phases/modes/identities; terminal details correspond to the original results. A pre-acceptance rejection is not mislabeled accepted execution. Synchronous final returns remain call-owned and carry query identity without background delivery.
 
 ### T2 — Bounded listing, filtering and stable selection (R2–R3, R8–R10)
+
 - **Given:** Enough records to require multiple pages, an unchanged-set paging case and a separate open-overlay case with live completion/new acceptance.
 - **When:** The parent walks pages/filters and the user selects a task while the live list updates.
 - **Then:** The unchanged set is fully reachable through bounded summaries with no result/context/transcript leakage; filters/order match the contract. The selected action/details still target the same exact taskId despite sorting/insertion changes. Empty selection is not reported as a transport/query failure.
 
 ### T3 — Headless details and requested/effective startup facts (R1, R4–R5)
+
 - **Given:** A long-lived RPC parent without TUI, a task held in queue, one cancelled before spawn, one failing before configuration confirmation and one started with adjusted thinking level.
 - **When:** Tasks are listed/queried before and after admission/termination.
 - **Then:** Query metadata exists without mounting UI; selected cwd/requested model are not effective confirmation. Spawned startup cwd and confirmed configuration are retained through later failure/cancellation; adjusted effective thinking differs truthfully from the request.
 
 ### T4 — Time, turns, concurrent tools and pressure acknowledgement (R5)
+
 - **Given:** Separate initialization/task-onset holds, an assistant response with parallel/nested tools, held pressure receipts and a provider with no thinking events.
 - **When:** Tools and receipts complete and execution settles before final result collection ends.
 - **Then:** Initialization/queue time is excluded, time advances during actual execution waits and freezes at settlement; one complete response-plus-tools increments one turn. Concurrent tool names are represented, no thinking is inferred, accepted pressure advances only on successful receipt, and tools/compact rows/overlay agree. Settlement/readiness/finishing are not conflated with public running.
 
 ### T5 — Result recovery after row expiry and delivery failure (R6–R7, R10–R11)
+
 - **Given:** A completed background task with recognizable output, tested with a cleared completion message and an observed delivery exception, plus an oversized result using the existing full-output artifact behavior.
 - **When:** More than five seconds pass after terminal availability and the parent/user rediscovers and opens the task result.
 - **Then:** The compact row is gone but listing/details/result remain available. Delivery error is separate from completed execution. Truncation metadata/path remain usable; no model-consumption claim or result deletion occurs.
 
 ### T6 — Floating navigation, theme, resize and focus (R8–R10)
+
 - **Given:** Pi TUI with only pi-delegate installed, normal and narrow terminal sizes, wide-character titles and an active theme change.
 - **When:** The user opens the command, navigates filters/details/Overview/Result, scrolls output, resizes/changes theme and closes the panel.
 - **Then:** A single floating panel remains usable above existing content with correct current-theme styling and width bounds; compact Agents behavior remains intact. Details stay identifiable and closing restores editor focus without cancelling work or triggering inference. pi-open-tui is not required.
 
 ### T7 — Cancellation confirmation, cleanup progress and races (R9–R11)
+
 - **Given:** Queued/active background tasks, a synchronous task and a controlled cleanup hold; also a background task ending between detail rendering and cancellation submission.
 - **When:** The user confirms cancellation in the overlay while cleanup is held, navigates/closes the panel and tests the terminal race.
 - **Then:** Confirmation identifies the task and warns against rollback assumptions. Progress can redraw while cleanup proceeds; cancellation completion waits for owned cleanup. Synchronous independent controls are unavailable; the terminal race preserves the real finished result. No workspace rollback/removal or accidental neighboring-task cancellation occurs.
 
 ### T8 — Instruction input, receipts and terminal race (R9)
+
 - **Given:** Background work tested before readiness, during running, after settlement and with queued/handled/uncertain receipt outcomes, plus a synchronous task.
 - **When:** The user composes text including `q` and non-ASCII input, submits or abandons it, and exercises completion racing submission.
 - **Then:** q is typed normally, cursor/focus support input, Esc does not submit abandoned text. Actual readiness/receipt outcomes are shown without restart, buffering rejected input, automatic uncertain retry or consumption/compliance claim. Synchronous manual steering stays unavailable.
 
 ### T9 — Scope invalidation while the overlay/action is active (R4, R10–R11)
+
 - **Given:** An open old-scope panel with selected task, pending control/observation and background execution, with available late usage reconciliation.
 - **When:** Branch navigation, session replacement, reload or shutdown invalidates ownership and old callbacks settle.
 - **Then:** Old records/handles/views are unavailable, the old overlay is invalidated/closed, old work cannot repopulate or trigger destination inference, and actions cannot control new-scope tasks. Existing background cleanup and accounting-retention rules remain intact; no task persistence or workspace deletion is introduced.
 
 ### T10 — Accounting, output and parent-only compatibility (R1, R6–R7, R12)
+
 - **Given:** Known synchronous/background usage, ordinary/truncated/failure outputs and reconstructed children with tool discovery/nested-call access.
 - **When:** Queries, pagination, result viewing and completion delivery are repeated, and a child attempts to discover/use delegation management.
 - **Then:** Consumption is not counted repeatedly, synchronous initiating-result accounting is unchanged, background queries remain separate/no extra top-level charge, and output/diagnostic limits remain consistent. Children cannot reach the management capabilities. Public usage guidance matches the available tools and panel.

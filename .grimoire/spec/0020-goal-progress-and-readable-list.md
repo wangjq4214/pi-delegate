@@ -117,71 +117,82 @@ Use goal's existing durable model and current runtime authority for goal-level p
 
 Readable commands are inspection paths over the same state, not a picker or a new goal owner. Human formatting and model-facing structured observations remain distinct. No journal schema migration or persistent UI bookkeeping is required by this contract.
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Goal progress | Existing controller/draft/store → human views | Goal identity, authority, saved progress, allowance, reasons and review | Consistent counts/status; saved/live separation; no new dispatch authority |
-| Invocation presentation | Goal → supported delegate API → compact Agents | Invocation-specific replacement intent captured before row display | Hidden goal worker/reviewer rows; unchanged ordinary rows, records and ledger |
-| Live task observations | Delegate acceptance/records → goal attempt/view | Exact accepted task identity and observed phase within the owning invocation/scope | In-flight subagent correlation without title matching or terminal-return delay |
-| Human inspection | User commands → goal/store and current runtime observations | Current inspection or exact saved goal ID; real observed activity when locally owned | Readable summaries/details, complete objective, exact observed current taskId and separate record errors without mutation |
-| Existing machine inspection | Parent tools → goal/delegate records | Existing structured query contracts | Usable structured observations with no new charge or automatic delivery |
-| Lifecycle | Host/goal/delegate boundaries → view resources | Pause, cancellation/cleanup, invalidation and late callbacks | Honest stopping/terminal state, disposed old views and unrelated-task isolation |
-| Visual refresh | Observed goal activity + active host theme → compact presentation | Animation demand, state transitions and owning runtime lifetime | Stable themed frames; demand-only animation; immediate state invalidation; no execution/accounting effects |
+| Seam                        | Connects                                                          | Expects                                                                              | Provides                                                                                                                  |
+| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Goal progress               | Existing controller/draft/store → human views                     | Goal identity, authority, saved progress, allowance, reasons and review              | Consistent counts/status; saved/live separation; no new dispatch authority                                                |
+| Invocation presentation     | Goal → supported delegate API → compact Agents                    | Invocation-specific replacement intent captured before row display                   | Hidden goal worker/reviewer rows; unchanged ordinary rows, records and ledger                                             |
+| Live task observations      | Delegate acceptance/records → goal attempt/view                   | Exact accepted task identity and observed phase within the owning invocation/scope   | In-flight subagent correlation without title matching or terminal-return delay                                            |
+| Human inspection            | User commands → goal/store and current runtime observations       | Current inspection or exact saved goal ID; real observed activity when locally owned | Readable summaries/details, complete objective, exact observed current taskId and separate record errors without mutation |
+| Existing machine inspection | Parent tools → goal/delegate records                              | Existing structured query contracts                                                  | Usable structured observations with no new charge or automatic delivery                                                   |
+| Lifecycle                   | Host/goal/delegate boundaries → view resources                    | Pause, cancellation/cleanup, invalidation and late callbacks                         | Honest stopping/terminal state, disposed old views and unrelated-task isolation                                           |
+| Visual refresh              | Observed goal activity + active host theme → compact presentation | Animation demand, state transitions and owning runtime lifetime                      | Stable themed frames; demand-only animation; immediate state invalidation; no execution/accounting effects                |
 
 ## End-to-End Tests
 
 These describe required future acceptance, not checks executed in this refinement turn.
 
 ### E1 — Worker progress without duplicate Agents rows (R1–R2, R4–R5)
+
 - **Given:** A confirmed goal, a planned item and an unrelated ordinary delegate task, with controlled queue/initialization/execution holds.
 - **When:** Goal dispatches its worker and the user observes the TUI before the synchronous invocation returns.
 - **Then:** The goal view shows real pending/admission and later actual activity and logical item; current goal details expose the exact observed subagent identity without a permanent UUID row. The goal task never appears as a compact Agents row; the unrelated task does. Both accepted tasks remain discoverable in delegate tools and the on-demand panel. Finishing the worker alone does not increment accepted items or complete the goal.
 
 ### E2 — Acceptance, review, rejection and completion (R1–R2, R4)
+
 - **Given:** A worker result pending evidence assessment and allowance sufficient for the exercised path.
 - **When:** The parent accepts evidence, runs independent review, and exercises rejected/error/stale review and current approval cases.
 - **Then:** Counts change only on actual acceptance; review has distinct in-flight presentation and no compact delegate row. Rejected/error/stale review leaves the goal unfinished. Only current valid approval permits completion; no stale running-child indicator remains.
 
 ### E3 — Readable global list and exact saved lookup (R1, R3, R6)
+
 - **Given:** Goals from different working directories with active/paused/complete saved states, distinguishable counts and Unicode objectives/paths.
 - **When:** The user lists goals and copies an exact ID into `/goal status <goal-id>`.
 - **Then:** Summaries/details expose the required human-readable fields without report dumps or raw JSON dependence; exact lookup identifies the intended record. Saved active/attempt state is not presented as confirmed live execution. No goal starts, changes focus, acquires an execution lease or gains allowance.
 
 ### E4 — Empty, damaged and unavailable records (R3)
+
 - **Given:** An absent store, mixed valid/corrupt records, an overall store-access failure and invalid/missing lookup IDs in separate cases.
 - **When:** The user lists or inspects goals.
 - **Then:** Empty, partial-success-with-record-errors and overall failure are distinguished. Valid records remain visible beside per-record errors. No repair, replacement journal, project-local bookkeeping or execution is inferred.
 
 ### E5 — Allowance exhaustion, pause and cleanup (R1–R2, R4–R5)
+
 - **Given:** Controlled goal work/review and an unrelated delegation, tested with allowance exhaustion and a cleanup hold.
 - **When:** The allowance runs out or the user pauses during queue/execution/cleanup and results arrive late.
 - **Then:** The view explains exhaustion/pause and distinguishes cancellation requested from settled cleanup. No extra model wrap-up or fresh dispatch runs. Unrelated task UI/execution remain intact, consumed usage is retained exactly once, and late approval cannot falsely complete/restart the goal.
 
 ### E6 — Restart and scope invalidation (R1–R2, R5)
+
 - **Given:** An active goal view and pending observations, tested across branch navigation, replacement, reload/shutdown and a later restart with saved records.
 - **When:** The old scope ends and old callbacks settle, then the user inspects saved progress.
 - **Then:** Old live indicators/subscriptions cannot populate the replacement scope; global records remain inspectable as saved state without automatic resume or live task reconnection. Explicit resume/reinspection retain Spec 0019's existing requirements.
 
 ### E7 — Public API, non-TUI and accounting compatibility (R3–R5)
+
 - **Given:** Existing API consumers, an invocation opting into presentation replacement, ordinary synchronous/background calls, a non-TUI parent, and separately built/source extension entries in both load orders.
 - **When:** Tasks execute and are repeatedly observed, including pre-acceptance failure/cancellation, provider failure and unknown phase data.
 - **Then:** Existing consumers keep default presentation/behavior. Goal receives only real accepted identity and available observations through the public entry. Query results, cancellation ownership and shared accounting remain unchanged; no UI is required for records. Unknowns/errors remain explicit; no automatic background result messages or duplicate model/usage charges occur. Unsupported integration is visible, not an internal-import fallback.
 
 ### E8 — Width, theme and untrusted display text (R6)
+
 - **Given:** Normal/narrow TUI widths, Unicode/Chinese and multiline/control-containing objective/path/error text, and a theme change.
 - **When:** Live progress and readable commands render and the owning view is disposed.
 - **Then:** Content remains width-safe and text-only, exact goal identity remains recoverable for lookup, active theme changes apply, and disposed resources do not continue updating. Record automated renderer evidence separately from manual terminal/IME evidence.
 
 ### E9 — Compact hierarchy and on-demand exact identity (R2–R3, R7)
+
 - **Given:** A running goal with a long instruction/path-heavy objective, a known logical item and observed taskId, alongside delegate's shared statistics and an unrelated task.
 - **When:** The user views progress at a sufficient width, then opens `/goal status` while the worker is still pending; repeat before task identity is observed and at narrow widths.
 - **Then:** The ordinary goal view uses three rows with a concise title, accepted count, combined activity/item and dispatch allowance; it contains neither a permanent UUID nor a routine not-yet-reviewed row. Human details retain the complete objective, exact observed taskId and explicit unavailable/review-absent states without raw JSON. Narrow rendering remains safe. Delegate statistics stay secondary, truthful and delegate-owned; unrelated task visibility and accounting remain unchanged.
 
 ### E10 — Motion follows real activity and stops with its owner (R1–R2, R5, R8)
+
 - **Given:** Controlled worker/reviewer execution held without new progress events, plus draft, pending/admission, initialization, terminal-result-assessment, pause, cleanup and completed/failed cases.
 - **When:** The view is rendered across animation ticks and actual state transitions, then disposed or replaced while an old tick is pending.
 - **Then:** Worker/review activity visibly animates without new task events and without shifting surrounding text or height. Labels do not mistake queued/initializing/cleanup work for running execution. Drafts, inactive/paused, completed/failed goals and ended-child assessment do not retain a running-child animation. State transitions apply without waiting for a tick; idle/disposed presentation stops its periodic work, and late ticks cannot repopulate a new scope. No model call, external polling, allowance charge, evidence acceptance or execution change is caused by animation.
 
 ### E11 — Restrained color, exceptions and truthful completion (R1–R2, R6–R8)
+
 - **Given:** Running/reviewing, paused, recovery-required, failed, review-rejected/stale and truly completed goals, with theme changes and Unicode text.
 - **When:** The user observes each state, including low/exhausted allowance and all-items-accepted-but-review-pending cases.
 - **Then:** Goal marker, activity, counts and warning/error/success states use localized current-theme emphasis; task text remains normal and auxiliary metadata muted. Labels/static symbols remain understandable without color or animation. Important blocker/review/recovery information remains visible even if it needs concise extra space. All-items-accepted alone never receives goal-completion treatment. There is no flashing, scrolling title, whole-block tint or invented progress percentage. Verify actual terminal glyph/color/motion readability separately from automated renderer evidence.
@@ -214,12 +225,12 @@ The user's subsequent explicit `grimoire-loop` invocation authorized implementat
 
 Implemented in [progress-view.ts](../../packages/pi-goal/src/progress-view.ts) and [presentation.ts](../../packages/pi-goal/src/presentation.ts), with existing command/report wiring. Goal/controller schema, delegate execution, public integration, accounting and authorization were not changed. Shared Agents statistics retain their existing delegate-owned secondary presentation rather than being copied into goal's rows.
 
-| Scoped outcome | Implementation and evidence |
-| --- | --- |
-| R7 / E9 — Compact hierarchy | Three-row ordinary layout, source-derived first-clause title capped by display width, combined activity/item, secondary dispatch allowance, no permanent UUID or routine absent-review row. Narrow widths may use another header row; important exceptions remain visible. `visual-progress.test.ts` checks normal/narrow layouts, dotted paths/versions, Unicode/control escaping, original-state immutability and full objective in details. |
-| R3.6 / E9 — Exact human inspection | Current `/goal` / `/goal status` details show the exact observed subagent ID and worker/reviewer activity, or explicit unavailable identity. Saved attempts never establish live activity. Updated `creation.adapter.test.ts` checks the real command handler during held execution and existing navigation/shutdown disposal; structured reports remain unchanged. |
+| Scoped outcome                            | Implementation and evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R7 / E9 — Compact hierarchy               | Three-row ordinary layout, source-derived first-clause title capped by display width, combined activity/item, secondary dispatch allowance, no permanent UUID or routine absent-review row. Narrow widths may use another header row; important exceptions remain visible. `visual-progress.test.ts` checks normal/narrow layouts, dotted paths/versions, Unicode/control escaping, original-state immutability and full objective in details.                                                                                                                                 |
+| R3.6 / E9 — Exact human inspection        | Current `/goal` / `/goal status` details show the exact observed subagent ID and worker/reviewer activity, or explicit unavailable identity. Saved attempts never establish live activity. Updated `creation.adapter.test.ts` checks the real command handler during held execution and existing navigation/shutdown disposal; structured reports remain unchanged.                                                                                                                                                                                                            |
 | R8 / E10 — Restrained motion and lifetime | A 120ms unreferenced presentation timer advances only an observed running worker/reviewer spinner, without cloning authoritative history on ticks. Queue/initialization, assessment, cleanup, pause and terminal states stay static. Deterministic cancelled/late-tick tests and a real-clock test cover demand, immediate stop, rebinding, disposal and current-theme rendering. Temporarily removing the stale-callback guard caused the cancelled-callback test to fail on an extra redraw; restoring it returned all ten new visual tests to passing. No mutation remains. |
-| R8 / E11 — Color and honest outcomes | Active host theme tokens emphasize the marker/counts, cool activity foreground, warnings/errors and actual current-reviewed completion; task titles remain normal and metadata muted. All-items-accepted and stale approval do not get completion styling. Blockers/recovery/review failures retain visible text. No flashing, scrolling title or fabricated progress percentage was introduced. |
+| R8 / E11 — Color and honest outcomes      | Active host theme tokens emphasize the marker/counts, cool activity foreground, warnings/errors and actual current-reviewed completion; task titles remain normal and metadata muted. All-items-accepted and stale approval do not get completion styling. Blockers/recovery/review failures retain visible text. No flashing, scrolling title or fabricated progress percentage was introduced.                                                                                                                                                                               |
 
 Verification on the resulting source/built tree:
 

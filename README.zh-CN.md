@@ -4,12 +4,12 @@
 
 这是一个使用 Bun + TypeScript 的 monorepo，包含四个包：
 
-| 包 | 用途 | 状态 |
-| --- | --- | --- |
-| [`@wangjq4214/pi-delegate`](packages/pi-delegate/README.zh-CN.md) | 通过 RPC 委派子代理的 Pi 扩展 | 保留现有扩展、npm 包名和行为 |
-| [`@wangjq4214/pi-open-tui`](packages/pi-open-tui/README.zh-CN.md) | 从 OldSuns/pi-open-tui 导入的可配置 Pi 终端 UI 扩展 | 公开 npm 包，基于上游 v0.3.11 |
-| [`@wangjq4214/pi-dollar-skills`](packages/pi-dollar-skills/README.zh-CN.md) | `$` skill 补全与完整指令注入 | 公开 Pi 扩展，已在 Pi 1.4.0 上测试 |
-| [`@wangjq4214/pi-goal`](packages/pi-goal/README.md) | 基于 delegate 的有限目标推进、全局持久化与独立审查 | 公开 Pi 扩展，须与同版本 delegate 一起安装；已在 Pi 1.1.0 上测试 |
+| 包                                                                          | 用途                                                | 状态                                                             |
+| --------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------- |
+| [`@wangjq4214/pi-delegate`](packages/pi-delegate/README.zh-CN.md)           | 通过 RPC 委派子代理的 Pi 扩展                       | 保留现有扩展、npm 包名和行为                                     |
+| [`@wangjq4214/pi-open-tui`](packages/pi-open-tui/README.zh-CN.md)           | 从 OldSuns/pi-open-tui 导入的可配置 Pi 终端 UI 扩展 | 公开 npm 包，基于上游 v0.3.11                                    |
+| [`@wangjq4214/pi-dollar-skills`](packages/pi-dollar-skills/README.zh-CN.md) | `$` skill 补全与完整指令注入                        | 公开 Pi 扩展，已在 Pi 1.9.0 上测试                               |
+| [`@wangjq4214/pi-goal`](packages/pi-goal/README.md)                         | 基于 delegate 的有限目标推进、全局持久化与独立审查  | 公开 Pi 扩展，须与同版本 delegate 一起安装；已在 Pi 1.9.0 上测试 |
 
 `pi-open-tui` 不是 delegate UI 的抽取。goal 依赖 delegate 的公开消费接口，其余包仍保持独立；不引入共享运行时包或 Turbo/Nx。
 

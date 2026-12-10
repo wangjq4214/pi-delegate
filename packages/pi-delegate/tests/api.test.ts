@@ -339,7 +339,7 @@ function deferred() {
 
 function captureAgents(h: ReturnType<typeof fixture>) {
 	const frames: string[] = [];
-	let render: ((width: number) => string[]) | undefined;
+	let render: ((width: number) => readonly string[]) | undefined;
 	h.ctx.mode = "tui";
 	h.ctx.ui = {
 		setWidget(_key, factory) {

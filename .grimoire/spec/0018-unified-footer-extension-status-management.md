@@ -70,39 +70,44 @@
 
 Integrate keyed third-party status text into Open TUI's existing Footer layout and settings ownership. Producers remain data owners; the host status collection remains the input. The unified mode shares two logical rows with built-in content and exposes preferences plus full-content viewing through `/open-tui`. Legacy layout remains the effective choice for existing users until explicit activation.
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Status publication | Third-party extensions → Pi → Open TUI Footer | Current keyed text, including styles; host clearing/replacement behavior | Generic discovery and presentation without per-producer integration or semantic parsing |
-| Item preferences | `/open-tui` ↔ Open TUI configuration | Explicit visibility, logical row, priority and layout activation choices | Immediate presentation changes and existing successful-save/reload behavior without changing unrelated preferences |
-| Layout | Built-in Footer content + eligible statuses → regular Footer or editor borders | Available display width, two logical rows and effective preferences | Bounded presentation, default built-in preference, priority folding and no extra status row in unified mode |
-| Detail access | Current status collection + folded-item identities → panel | Available published text and keys | Recoverable full content independent of Footer clipping, without a provider query or invented data |
+| Seam               | Connects                                                                       | Expects                                                                  | Provides                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Status publication | Third-party extensions → Pi → Open TUI Footer                                  | Current keyed text, including styles; host clearing/replacement behavior | Generic discovery and presentation without per-producer integration or semantic parsing                            |
+| Item preferences   | `/open-tui` ↔ Open TUI configuration                                           | Explicit visibility, logical row, priority and layout activation choices | Immediate presentation changes and existing successful-save/reload behavior without changing unrelated preferences |
+| Layout             | Built-in Footer content + eligible statuses → regular Footer or editor borders | Available display width, two logical rows and effective preferences      | Bounded presentation, default built-in preference, priority folding and no extra status row in unified mode        |
+| Detail access      | Current status collection + folded-item identities → panel                     | Available published text and keys                                        | Recoverable full content independent of Footer clipping, without a provider query or invented data                 |
 
 Exact configuration key spelling, priority control representation, tie-breaking among equal priorities, panel component structure and module organization are implementation details, not additional approved product requirements. They must remain consistent with the observable contracts above. No new numeric refresh cadence or performance threshold is established.
 
 ## End-to-End Tests
 
 ### E1 — A new installation receives usage without an extra row
+
 - **Given:** A new installation with Open TUI owning the Footer and enough width for its normal built-in content plus a short published `usage` status.
 - **When:** A producer publishes that status through `setStatus()`.
 - **Then:** Unified layout is active by default; the item is automatically listed in `/open-tui`, appears in the second Footer row, and does not create a third row. Its supplied text and colors are retained.
 
 ### E2 — Unfamiliar extensions require no integration work
+
 - **Given:** Unified layout is active and two unrelated, previously unseen status keys are published.
 - **When:** The user opens `/open-tui`, hides one item, moves the other to row one, changes its priority and successfully saves.
 - **Then:** Both were discovered without an allowlist or provider adapter; each change affects the intended item independently. After reload and republication of the same keys, the saved preferences still apply. Hidden-item publication continues without being shown in the Footer.
 
 ### E3 — Overflow remains bounded and inspectable
+
 - **Given:** Built-in content plus several eligible third-party statuses cannot fit the selected row, and the row can display an overflow indicator.
 - **When:** The Footer renders or the terminal becomes narrower.
 - **Then:** Default settings preserve built-in information ahead of third-party items; lower-priority status items fold, `+N` reports the omitted eligible items, and no third row appears. Opening the detail panel exposes their full available text, including content not shown in the Footer. Intentionally hidden items do not inflate `N`.
 - **Also verify:** At widths too small for a useful indicator, the Footer remains width-bounded and the panel remains accessible through `/open-tui` without relying on that indicator.
 
 ### E4 — Producer updates and clears remain authoritative
+
 - **Given:** A visible or folded status already exists in unified layout.
 - **When:** Its producer replaces its text and later clears it with `undefined`.
 - **Then:** Subsequent Footer and panel views reflect the replacement, then remove the current cleared value and its overflow contribution. Open TUI does not request provider data or take over the producer's refresh timer to accomplish layout management.
 
 ### E5 — Existing users explicitly opt in
+
 - **Given:** An existing configuration predating unified layout, with separate extension rows and unrelated saved presentation preferences.
 - **When:** The extension is upgraded or reloaded without an explicit settings edit.
 - **Then:** Its effective legacy layout and saved configuration remain unchanged.
@@ -110,11 +115,13 @@ Exact configuration key spelling, priority control representation, tie-breaking 
 - **Then:** Status items join the two main rows, unrelated preferences remain unchanged, and the selected layout survives reload. A previously disabled aggregate extension-status switch remains disabled rather than being reset.
 
 ### E6 — Inline borders use the same logical rows
+
 - **Given:** Unified layout is active with status items assigned to both logical rows, including enough content to cause overflow.
 - **When:** The user enables `inlineFooter` and changes terminal width.
 - **Then:** First-row items occupy the top border, second-row items occupy the bottom border, and priorities/overflow fit the border budgets without a separate extension-status row below the editor. Full folded content remains available in the panel. Returning to regular Footer mode retains each item's logical-row preference.
 
 ### E7 — Presentation preserves text, style and scope
+
 - **Given:** Status text contains producer colors, plain text, wide/combining characters and terminal-control content; a separate extension also owns an independent Widget.
 - **When:** Unified layout renders, folds and displays the status in its detail panel.
 - **Then:** Text meaning and supported colors survive safe rendering; display widths and the two-row budget are respected; unsafe controls do not escape the existing sanitization boundary. The Widget is not claimed as managed content or counted against the Footer's two rows.

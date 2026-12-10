@@ -129,7 +129,7 @@ test("SOURCE pinned host refuses busy tree navigation; abort then native navigat
 			).error,
 		).toContain("Wait for the current response to finish");
 		expect(host.state().status).toBe("active");
-		// Pi 1.1.0 cannot emit session_before_tree during a foreground goal tool.
+		// Pi 1.9.0 cannot emit session_before_tree during a foreground goal tool.
 		// Abort is the real host's prerequisite; do not fake a tree lifecycle event.
 		await host.parent.request("abort");
 		await host.prompt(`/host-tree ${anchor}`, false);

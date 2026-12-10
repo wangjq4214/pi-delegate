@@ -16,9 +16,9 @@
 
 ## Solution and integration contracts
 
-| Boundary | Contract |
-| --- | --- |
-| Pi TUI → `pi-btw` | Use the public custom overlay interface for centered placement and focus control. `pi-btw` owns the input and the branch- and session-scoped side conversation. Read main-branch context without modifying it. |
+| Boundary                            | Contract                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pi TUI → `pi-btw`                   | Use the public custom overlay interface for centered placement and focus control. `pi-btw` owns the input and the branch- and session-scoped side conversation. Read main-branch context without modifying it.                                                                                                                   |
 | `pi-btw` → public `pi-delegate` API | Use the existing `execute()` contract with the new question and scoped dialogue context. Reuse invocation progress and consumer-managed presentation for status and row suppression. The API supplies the terminal answer or failure; answer streaming is not required. `pi-delegate` continues to own execution and accounting. |
 
 ## End-to-end acceptance

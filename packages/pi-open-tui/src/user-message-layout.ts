@@ -54,14 +54,14 @@ export function installUserMessageLayout(tui: TUI, getConfig: () => OpenTuiConfi
 		if (users.has(user)) return;
 		if (!markdown(user)) { warn(); return; }
 		const native = user.render;
-		const restore = patch(user, "render", function (this: User, width: number): string[] {
+		const restore = patch(user, "render", function (this: User, width: number): readonly string[] {
 			if (!compact()) return native.call(this, width);
 			const child = markdown(this);
 			if (!child) { warn(); return native.call(this, width); }
 			try {
 				if (width <= 0) return [];
 				const border = getUserBoxBorder(getConfig());
-				const renderBody = (bodyWidth: number, rail: boolean): string[] => {
+				const renderBody = (bodyWidth: number, rail: boolean): readonly string[] => {
 					const inset = rail ? Math.min(2, bodyWidth - 1) : 0;
 					const padding = Math.min(1, bodyWidth - inset - 1);
 					const inner = Math.max(1, bodyWidth - inset - padding);
@@ -78,10 +78,10 @@ export function installUserMessageLayout(tui: TUI, getConfig: () => OpenTuiConfi
 						return prefix + body;
 					});
 				};
-				const lines = border.enabled
+				const lines = [...(border.enabled
 					? new ToolBoxFrame({ render: (w) => renderBody(w, false), invalidate() { child.invalidate(); } },
 						borderFrameOptions(border, getConfig().icons.mode === "ascii", (text) => paint(text, "userMessageText"))).render(width)
-					: renderBody(width, true);
+					: renderBody(width, true))];
 				if (!lines.length) return [];
 				// Preserve the native terminal prompt-zone markers on the padded shell.
 				lines[0] = ZONE_START + lines[0];
@@ -102,7 +102,7 @@ export function installUserMessageLayout(tui: TUI, getConfig: () => OpenTuiConfi
 		const nativeRender = skill.render;
 		const nativeMouse = skill.handleMouse;
 		let renderedCompact = false;
-		const restoreRender = patch(skill, "render", function (this: Skill, width: number): string[] {
+		const restoreRender = patch(skill, "render", function (this: Skill, width: number): readonly string[] {
 			renderedCompact = false;
 			if (!compact()) return nativeRender.call(this, width);
 			if (!skillShell(this)) { warn(); return nativeRender.call(this, width); }

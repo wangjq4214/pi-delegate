@@ -8,14 +8,14 @@ This guide describes the model-callable tools provided by pi-delegate. Load the 
 
 The parent agent receives six tools:
 
-| Tool | Purpose |
-| --- | --- |
-| `delegate` | Start a fresh subagent and wait for its outcome, or accept a background task. |
-| `delegate_list` | Discover bounded synchronous/background summaries in the current session/branch. |
-| `delegate_wait` | Wait for any/all selected tasks, returning only statuses or timeout. |
-| `delegate_status` | Retrieve either mode's metadata, observed progress, and available result. |
-| `delegate_cancel` | Cancel a background task and wait for execution-resource cleanup. |
-| `delegate_steer` | Submit additional plain-text instructions to an active background task. |
+| Tool              | Purpose                                                                          |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `delegate`        | Start a fresh subagent and wait for its outcome, or accept a background task.    |
+| `delegate_list`   | Discover bounded synchronous/background summaries in the current session/branch. |
+| `delegate_wait`   | Wait for any/all selected tasks, returning only statuses or timeout.             |
+| `delegate_status` | Retrieve either mode's metadata, observed progress, and available result.        |
+| `delegate_cancel` | Cancel a background task and wait for execution-resource cleanup.                |
+| `delegate_steer`  | Submit additional plain-text instructions to an active background task.          |
 
 Children do not register any of these tools or the parent-only `/delegates` task-panel command. Apart from these parent capabilities, there is only an internal child-initialization command.
 
@@ -23,25 +23,25 @@ Children do not register any of these tools or the parent-only `/delegates` task
 
 ### Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `task` | Yes | Task text. Empty or whitespace-only text is rejected. |
-| `context` | No | Supplementary context. The parent's complete conversation is not copied. |
-| `cwd` | No | Existing child startup directory; relative to the parent's invocation cwd. Omitted uses parent cwd. |
-| `title` | No | Short TUI display title. Defaults to the first line of `task`; summaries may shorten it, but details retain the full sanitized supplied title. |
-| `background` | No | Set to `true` to return a background task ID instead of waiting. Defaults to synchronous execution. |
-| `model` | No | Exact configured `{ "provider": "...", "id": "..." }` identity; omitted inherits the current parent model. |
-| `thinkingLevel` | No | `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; omitted independently inherits the current parent level. |
-| `pressure` | No | Opt-in warning and urgent finish reminders. Omit to disable; `{}` enables default thresholds; a supplied object customizes them. |
-| `budget` | No | Opt-in `{ maxSeconds?, maxTurns? }` execution limits. Omitted dimensions are unlimited; no default hard budget. |
-| `resultFormat` | No | `"handoff"` requests an advisory result handoff in either mode; omission preserves existing free-text behavior. Other explicit values are rejected. |
+| Parameter       | Required | Meaning                                                                                                                                             |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task`          | Yes      | Task text. Empty or whitespace-only text is rejected.                                                                                               |
+| `context`       | No       | Supplementary context. The parent's complete conversation is not copied.                                                                            |
+| `cwd`           | No       | Existing child startup directory; relative to the parent's invocation cwd. Omitted uses parent cwd.                                                 |
+| `title`         | No       | Short TUI display title. Defaults to the first line of `task`; summaries may shorten it, but details retain the full sanitized supplied title.      |
+| `background`    | No       | Set to `true` to return a background task ID instead of waiting. Defaults to synchronous execution.                                                 |
+| `model`         | No       | Exact configured `{ "provider": "...", "id": "..." }` identity; omitted inherits the current parent model.                                          |
+| `thinkingLevel` | No       | `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; omitted independently inherits the current parent level.                              |
+| `pressure`      | No       | Opt-in warning and urgent finish reminders. Omit to disable; `{}` enables default thresholds; a supplied object customizes them.                    |
+| `budget`        | No       | Opt-in `{ maxSeconds?, maxTurns? }` execution limits. Omitted dimensions are unlimited; no default hard budget.                                     |
+| `resultFormat`  | No       | `"handoff"` requests an advisory result handoff in either mode; omission preserves existing free-text behavior. Other explicit values are rejected. |
 
 ### Optional execution budget
 
 ```json
 {
-  "task": "Analyze the module; prioritize the core findings and report unfinished work honestly",
-  "budget": { "maxSeconds": 120, "maxTurns": 8 }
+	"task": "Analyze the module; prioritize the core findings and report unfinished work honestly",
+	"budget": { "maxSeconds": 120, "maxTurns": 8 }
 }
 ```
 
@@ -63,9 +63,9 @@ Cancellation observation and process cleanup are not instantaneous. A threshold 
 
 ```json
 {
-  "task": "Review error handling in src/ and identify risks",
-  "context": "Analyze only; do not modify files",
-  "resultFormat": "handoff"
+	"task": "Review error handling in src/ and identify risks",
+	"context": "Analyze only; do not modify files",
+	"resultFormat": "handoff"
 }
 ```
 
@@ -87,9 +87,9 @@ Results use the existing text channels, previews and full-output files. Failure,
 
 ```json
 {
-  "task": "Implement and test the requested change; return a reviewable commit or patch",
-  "cwd": "../task workspace",
-  "context": "Baseline commit and acceptance criteria go here"
+	"task": "Implement and test the requested change; return a reviewable commit or patch",
+	"cwd": "../task workspace",
+	"context": "Baseline commit and acceptance criteria go here"
 }
 ```
 
@@ -105,9 +105,9 @@ Loading the package through normal Pi package discovery also provides the `deleg
 
 ```json
 {
-  "task": "Analyze this module",
-  "model": { "provider": "anthropic", "id": "claude-sonnet-4-20250514" },
-  "thinkingLevel": "low"
+	"task": "Analyze this module",
+	"model": { "provider": "anthropic", "id": "claude-sonnet-4-20250514" },
+	"thinkingLevel": "low"
 }
 ```
 
@@ -121,9 +121,9 @@ Terminal synchronous results expose `details.configuration.requested` and, when 
 
 ```json
 {
-  "task": "Review error handling in src/ and report findings with file paths",
-  "context": "Analyze only; do not modify files",
-  "title": "Review error handling"
+	"task": "Review error handling in src/ and report findings with file paths",
+	"context": "Analyze only; do not modify files",
+	"title": "Review error handling"
 }
 ```
 
@@ -137,10 +137,10 @@ Background mode is supported only in long-lived TUI and RPC parent sessions. Req
 
 ```json
 {
-  "task": "Analyze test coverage and report gaps",
-  "context": "Analyze only; do not modify files",
-  "title": "Analyze test coverage",
-  "background": true
+	"task": "Analyze test coverage and report gaps",
+	"context": "Analyze only; do not modify files",
+	"title": "Analyze test coverage",
+	"background": true
 }
 ```
 
@@ -170,13 +170,13 @@ Pass an exact discovered ID to `delegate_status`:
 
 Both modes return metadata in the model-visible text and `details.task`: summary identity/progress; selected and confirmed effective startup cwd; requested and confirmed effective model/thinking; current tools (including concurrent/nested tools); resolved pressure policy (absent when disabled) and highest RPC-accepted stage; available usage; and control availability/reasons. Missing effective fields are unconfirmed, not success. Cwd is startup configuration, not a continuously observed directory or sandbox. Elapsed time excludes queue/initialization, and tool calls do not add turns.
 
-| Field | Meaning |
-| --- | --- |
-| `details.taskId`, `details.status` | Exact identity and current phase or terminal outcome. |
-| `details.task` | Unified scope-local task metadata and observations. |
-| `details.result` | Available final metadata: outcome, session/stop reason, errors, truncation and full-output path. |
-| `details.usage` | Available child token/cost usage; failure/cancellation values can be partial. |
-| `details.accounting` | Mode-specific accounting reminder. |
+| Field                              | Meaning                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `details.taskId`, `details.status` | Exact identity and current phase or terminal outcome.                                            |
+| `details.task`                     | Unified scope-local task metadata and observations.                                              |
+| `details.result`                   | Available final metadata: outcome, session/stop reason, errors, truncation and full-output path. |
+| `details.usage`                    | Available child token/cost usage; failure/cancellation values can be partial.                    |
+| `details.accounting`               | Mode-specific accounting reminder.                                                               |
 
 Available output follows the existing [preview and full-file rules](#large-output). No final result is invented while a task is active. Failed/cancelled queries have `isError: true`; unknown or invalidated IDs fail explicitly. Background outcomes do not inject messages or trigger parent inference; retrieve retained results explicitly.
 
@@ -189,14 +189,18 @@ Background usage is separate from Pi's parent-session totals. Synchronous usage 
 Use `delegate_wait` when the parent has nothing else to do and wants to wait instead of repeatedly polling:
 
 ```json
-{ "taskIds": ["<exact taskId>", "<another exact taskId>"], "condition": "all", "timeoutSeconds": 60 }
+{
+	"taskIds": ["<exact taskId>", "<another exact taskId>"],
+	"condition": "all",
+	"timeoutSeconds": 60
+}
 ```
 
-| Parameter | Meaning |
-| --- | --- |
-| `taskIds` | Required non-empty array of exact current-scope IDs, synchronous or background. Duplicates count once; first-occurrence order is retained. Unknown/foreign/invalidated IDs fail the whole request, even if another selected task has ended. |
-| `condition` | `any` (default) returns when at least one selected task ends; `all` waits for every selected task. |
-| `timeoutSeconds` | Positive finite seconds, fractions allowed; default **30**, maximum **120**. Invalid values, including null/coerced strings, are rejected. |
+| Parameter        | Meaning                                                                                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `taskIds`        | Required non-empty array of exact current-scope IDs, synchronous or background. Duplicates count once; first-occurrence order is retained. Unknown/foreign/invalidated IDs fail the whole request, even if another selected task has ended. |
+| `condition`      | `any` (default) returns when at least one selected task ends; `all` waits for every selected task.                                                                                                                                          |
+| `timeoutSeconds` | Positive finite seconds, fractions allowed; default **30**, maximum **120**. Invalid values, including null/coerced strings, are rejected.                                                                                                  |
 
 Already-ended tasks participate immediately. Completed, incomplete, failed and cancelled outcomes all count as ended; cancellation-in-progress, settlement or cleanup without a terminal result does not. Unrelated tasks cannot satisfy the condition. When waiting again with `any`, select still-active IDs if an immediate return for an already-ended task is not useful.
 
@@ -204,11 +208,11 @@ The model-visible JSON and `details` contain only a return reason and selected t
 
 ```json
 {
-  "reason": "timeout",
-  "tasks": [
-    { "taskId": "<exact taskId>", "status": "running" },
-    { "taskId": "<another exact taskId>", "status": "completed" }
-  ]
+	"reason": "timeout",
+	"tasks": [
+		{ "taskId": "<exact taskId>", "status": "running" },
+		{ "taskId": "<another exact taskId>", "status": "completed" }
+	]
 }
 ```
 
@@ -231,8 +235,8 @@ Call `delegate_steer` with the existing background ID (not its numeric TUI label
 
 ```json
 {
-  "taskId": "<taskId returned by delegate>",
-  "message": "Focus only on src/rpc.ts; finish with a report of current findings and unfinished work."
+	"taskId": "<taskId returned by delegate>",
+	"message": "Focus only on src/rpc.ts; finish with a report of current findings and unfinished work."
 }
 ```
 
@@ -242,14 +246,14 @@ Readiness requires successful inherited-tool initialization **and original-task 
 
 Steering results are operation receipts, not task outcomes:
 
-| `details.status` | Meaning |
-| --- | --- |
-| `accepted` + `details.disposition: "queued"` | Pi queued the instruction, possibly after a trusted handler transformed it. It may already have drained, been cleared, or missed further execution. |
-| `accepted` + `details.disposition: "handled"` | A trusted Pi input handler consumed this submission rather than placing it in the steering queue. |
-| `not_ready` | Initialization/original-task start is not complete; no readiness waiting or buffering. |
-| `unknown_task`, `terminal`, `cancelling`, `closing`, `closed` | The ID or execution is unavailable in the current owning session/branch. |
-| `failed` | This steering operation failed; it alone does not fail/cancel a healthy task. |
-| `uncertain` | The 40-second control-response timeout expired. Host preprocessing may still finish; **do not automatically retry**. |
+| `details.status`                                              | Meaning                                                                                                                                             |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accepted` + `details.disposition: "queued"`                  | Pi queued the instruction, possibly after a trusted handler transformed it. It may already have drained, been cleared, or missed further execution. |
+| `accepted` + `details.disposition: "handled"`                 | A trusted Pi input handler consumed this submission rather than placing it in the steering queue.                                                   |
+| `not_ready`                                                   | Initialization/original-task start is not complete; no readiness waiting or buffering.                                                              |
+| `unknown_task`, `terminal`, `cancelling`, `closing`, `closed` | The ID or execution is unavailable in the current owning session/branch.                                                                            |
+| `failed`                                                      | This steering operation failed; it alone does not fail/cancel a healthy task.                                                                       |
+| `uncertain`                                                   | The 40-second control-response timeout expired. Host preprocessing may still finish; **do not automatically retry**.                                |
 
 Every receipt includes `details.taskId`; unsuccessful receipts include `details.error` and `isError: true`. No top-level task usage is attached. Neither `queued` nor `handled` confirms durable queue residence, provider/model consumption, execution, compliance, or a final result. Queries are the background result channel; synchronous delegation returns directly.
 
@@ -261,12 +265,12 @@ Controls close on `agent_settled` (not low-level `agent_end`), cancellation, own
 
 Synchronous results expose the outcome in `details.status`. Background results use the same outcome names.
 
-| Status | Child stop reason | Interpretation | `isError` |
-| --- | --- | --- | --- |
-| `completed` | `stop` | The child produced a final answer. | `false` |
-| `incomplete` | `length` | Generation reached its length limit; the available text may be unfinished. | `false` |
-| `failed` | `error`, startup/inheritance/RPC failure, or another invalid outcome | Execution failed; available diagnostics and output are retained. | `true` |
-| `cancelled` | `aborted` or initiating-call/task cancellation | Execution was cancelled. | `true` |
+| Status       | Child stop reason                                                    | Interpretation                                                             | `isError` |
+| ------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------- |
+| `completed`  | `stop`                                                               | The child produced a final answer.                                         | `false`   |
+| `incomplete` | `length`                                                             | Generation reached its length limit; the available text may be unfinished. | `false`   |
+| `failed`     | `error`, startup/inheritance/RPC failure, or another invalid outcome | Execution failed; available diagnostics and output are retained.           | `true`    |
+| `cancelled`  | `aborted` or initiating-call/task cancellation                       | Execution was cancelled.                                                   | `true`    |
 
 `incomplete` does not automatically continue and is not treated as a run error. Available session, stop-reason, diagnostic, and usage data are retained for non-success outcomes; unavailable session/stop-reason fields are omitted, and usage that could not be obtained is zero.
 
@@ -286,18 +290,18 @@ Pressure is **off by default**, so long-running tasks receive no automatic wrap-
 
 ```json
 {
-  "task": "Review error handling and report findings and unfinished work",
-  "pressure": {
-    "warning": { "afterSeconds": 180, "afterTurns": 15 },
-    "urgent": { "afterSeconds": 360, "afterTurns": 30 }
-  }
+	"task": "Review error handling and report findings and unfinished work",
+	"pressure": {
+		"warning": { "afterSeconds": 180, "afterTurns": 15 },
+		"urgent": { "afterSeconds": 360, "afterTurns": 30 }
+	}
 }
 ```
 
-| Stage | Default trigger | Intended reminder |
-| --- | --- | --- |
-| `warning` | 300 seconds **or** 20 completed turns | Focus on the core goal, stop expanding scope, and prepare a final report. |
-| `urgent` | 600 seconds **or** 40 completed turns | Finish exploration promptly, summarize available results, and state remaining work or blockers. |
+| Stage     | Default trigger                       | Intended reminder                                                                               |
+| --------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `warning` | 300 seconds **or** 20 completed turns | Focus on the core goal, stop expanding scope, and prepare a final report.                       |
+| `urgent`  | 600 seconds **or** 40 completed turns | Finish exploration promptly, summarize available results, and state remaining work or blockers. |
 
 ### Validation and counting
 

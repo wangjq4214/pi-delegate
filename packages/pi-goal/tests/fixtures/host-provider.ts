@@ -11,9 +11,9 @@ import {
 	getCurrentTools,
 	type ToolCall,
 	type TranscriptContext,
-	Type,
 } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 
 // Explicitly loaded as an extension, not a *.test.ts fixture. No HTTP transport.
 export default function fixture(pi: ExtensionAPI): void {

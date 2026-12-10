@@ -91,7 +91,7 @@ export class Host {
 		const pinned = join(goal, "node_modules/@earendil-works/pi-coding-agent");
 		expect(
 			JSON.parse(readFileSync(join(pinned, "package.json"), "utf8")).version,
-		).toBe("1.1.0");
+		).toBe("1.9.0");
 		const entry = this.options.built ? "dist/index.js" : "src/index.ts";
 		const extensions = [
 			join(goal, entry),

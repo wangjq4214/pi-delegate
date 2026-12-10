@@ -12,7 +12,7 @@
    - `@wangjq4214/pi-delegate` from `packages/pi-delegate/`;
    - `@wangjq4214/pi-open-tui` from `packages/pi-open-tui/`;
    - `@wangjq4214/pi-dollar-skills` from `packages/pi-dollar-skills/`.
-   The workspace root remains private and unpublished. Delivering the flow includes making pi-dollar-skills' package metadata publicly publishable; package independence remains unchanged.
+     The workspace root remains private and unpublished. Delivering the flow includes making pi-dollar-skills' package metadata publicly publishable; package independence remains unchanged.
 3. Before publication, all three package manifest versions must equal the tag version without the leading `v`. A mismatch or invalid stable version blocks both npm publication and Release creation. The workflow must not automatically bump versions, commit changes or create replacement tags. Maintainers prepare and commit aligned versions before tagging.
 4. All release validation must pass before any package is published: frozen-lockfile dependency installation, repository lint/format checks, type checking, workspace tests, builds and package tarball checks. Use the existing repository script contracts, particularly `bun run test`, not bare root `bun test`, so package-relative fixtures retain their intended working directories.
 5. Check the tarballs for the declared package identity/version and shipped contents: the built `dist/index.js` Pi entry, bundled license, declared documentation and delegate's bundled skills. Tarballs must reflect each package's `files` contract rather than include the workspace root or unrelated repository artifacts. These are the package artifacts published to npm and attached to the Release.
@@ -29,14 +29,14 @@ Reuse the current Bun workspace, lockfile and per-package build/pack contracts. 
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Release trigger | Maintainer / GitHub tag push → Actions | Stable `vX.Y.Z` tag and its exact revision | A release attempt tied to that version and source revision; no publication for other inputs |
-| Version and quality gate | Tagged workspace → release artifacts | Three aligned manifests, frozen lockfile, existing check/build/test scripts and package file declarations | Validated tarballs, or failure before external publication |
-| Publication identity | GitHub Actions OIDC ↔ npm package trust | Trust configured for the repository/workflow and each package; compatible runner/tooling | Authorized public publication without a stored long-lived token, or visible authentication failure |
-| npm publication and retry | Validated tarballs / workflow ↔ npm registry | Package identities, versions, artifacts and reliable published-version lookup | Three available package versions; already successful versions skipped during retry |
-| Release completion | Workflow → GitHub Releases | All three npm versions available, triggering tag, tarballs and generated notes | One stable Release containing three assets, including after a retry |
-| Maintainer setup | Release documentation ↔ external npm configuration | Package ownership/access, workflow identity and initial-publication prerequisites | Explicit setup and recovery instructions; configuration is not silently assumed complete |
+| Seam                      | Connects                                           | Expects                                                                                                   | Provides                                                                                           |
+| ------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Release trigger           | Maintainer / GitHub tag push → Actions             | Stable `vX.Y.Z` tag and its exact revision                                                                | A release attempt tied to that version and source revision; no publication for other inputs        |
+| Version and quality gate  | Tagged workspace → release artifacts               | Three aligned manifests, frozen lockfile, existing check/build/test scripts and package file declarations | Validated tarballs, or failure before external publication                                         |
+| Publication identity      | GitHub Actions OIDC ↔ npm package trust            | Trust configured for the repository/workflow and each package; compatible runner/tooling                  | Authorized public publication without a stored long-lived token, or visible authentication failure |
+| npm publication and retry | Validated tarballs / workflow ↔ npm registry       | Package identities, versions, artifacts and reliable published-version lookup                             | Three available package versions; already successful versions skipped during retry                 |
+| Release completion        | Workflow → GitHub Releases                         | All three npm versions available, triggering tag, tarballs and generated notes                            | One stable Release containing three assets, including after a retry                                |
+| Maintainer setup          | Release documentation ↔ external npm configuration | Package ownership/access, workflow identity and initial-publication prerequisites                         | Explicit setup and recovery instructions; configuration is not silently assumed complete           |
 
 ## End-to-End Tests
 

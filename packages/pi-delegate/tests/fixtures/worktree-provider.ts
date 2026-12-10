@@ -5,9 +5,9 @@ import {
 	type AssistantMessage,
 	createAssistantMessageEventStream,
 	type JsonObject,
-	Type,
 } from "@earendil-works/pi-ai";
 import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 
 export interface WorktreeHandoff {
 	workspace: string;

@@ -15,7 +15,7 @@ interface SideRun {
 
 interface SideChatPresentation {
 	userKey: string;
-	user(width: number, render: (width: number) => string[]): string[];
+	user(width: number, render: (width: number) => readonly string[]): readonly string[];
 	composer(width: number, rows: number, render: (width: number) => string, paint: (text: string) => string, run?: SideRun): string[];
 }
 

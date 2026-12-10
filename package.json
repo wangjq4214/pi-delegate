@@ -17,10 +17,10 @@
 		"hooks:install": "lefthook install"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.15",
-		"@types/bun": "1.4.2",
-		"lefthook": "2.1.16",
-		"rolldown": "1.2.12",
+		"@biomejs/biome": "2.6.10",
+		"@types/bun": "1.4.5",
+		"lefthook": "2.3.2",
+		"rolldown": "1.4.0",
 		"typescript": "7.0.2"
 	}
 }

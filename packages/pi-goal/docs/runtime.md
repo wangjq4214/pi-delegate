@@ -50,11 +50,11 @@ Exhaustion pauses without an extra model wrap-up. Completion, pause, unresolved 
 
 Durable state distinguishes three concepts:
 
-| Concept | Meaning |
-| --- | --- |
-| Goal | Stable ID/cwd, objective/criteria, active/paused/complete status, checkpoint, stop reason, allowance, and review. |
-| Work item | Logical work with stable item ID, title, acceptance condition, pending/accepted status, evidence, and artifact references. |
-| Attempt | A distinct coordinator, worker, or reviewer dispatch, with its execution status, available summary, task ID, usage, and partial-output indicator where available. |
+| Concept   | Meaning                                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Goal      | Stable ID/cwd, objective/criteria, active/paused/complete status, checkpoint, stop reason, allowance, and review.                                                 |
+| Work item | Logical work with stable item ID, title, acceptance condition, pending/accepted status, evidence, and artifact references.                                        |
+| Attempt   | A distinct coordinator, worker, or reviewer dispatch, with its execution status, available summary, task ID, usage, and partial-output indicator where available. |
 
 Goal status and child status are not interchangeable. A worker can be completed while its item remains pending; cancelled, failed, incomplete, and interrupted attempts are not converted into accepted work. A saved active goal is not proof that a runtime still owns it.
 
@@ -117,6 +117,6 @@ Already applied edits, external effects, and available partial output/usage rema
 
 ## Compatibility and verification
 
-Current implementation evidence targets Pi 1.1.0, deterministic local providers, and isolated temporary user roots. It covers source/built co-loading, public delegate integration, native RPC confirmation and lifecycle behavior, and actual fresh workers/reviewers. This does not establish compatibility with every host or provider.
+Current implementation evidence targets Pi 1.9.0, deterministic local providers, and isolated temporary user roots. It covers source/built co-loading, public delegate integration, native RPC confirmation and lifecycle behavior, and actual fresh workers/reviewers. This does not establish compatibility with every host or provider.
 
 Manual terminal rendering, keyboard/IME acceptance, live-provider interpretation, and Windows ACL privacy are not claimed. See [Testing](development.md#testing) for commands and coverage boundaries. Future candidates in the [roadmap](roadmap.md) are not current guarantees.

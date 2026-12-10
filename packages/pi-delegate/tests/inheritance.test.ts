@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { Type } from "@earendil-works/pi-ai";
 import {
 	createSyntheticSourceInfo,
 	type ExtensionAPI,
@@ -10,6 +9,7 @@ import {
 	parseArgs,
 	type ToolInfo,
 } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import extension from "../src/index.ts";
 import {
 	CHILD_ENV,

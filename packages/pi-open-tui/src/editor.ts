@@ -51,12 +51,17 @@ export interface InlineFooterRenderer {
 	render(width: number, kind?: keyof InlineFooterLines): InlineFooterLines | undefined;
 }
 
+// Pi 1.9 draws Editor cursors as opaque fake-cursor markers; older hosts used reverse video.
 function removeSoftwareCursor(line: string, cursorMarker = ""): string {
-	return line.replace(/\x1b\[7m([\s\S]*?)\x1b\[0m/g, (_match, cursor: string) => {
-		const replacement = `${cursorMarker}${cursor}`;
-		cursorMarker = "";
+	let consumed = false;
+	const replaceCursor = (cursor: string): string => {
+		const replacement = consumed ? cursor : `${cursorMarker}${cursor}`;
+		consumed = true;
 		return replacement;
-	});
+	};
+	return line
+		.replace(/\x1b\[7m([\s\S]*?)\x1b\[0m/g, (_match, cursor: string) => replaceCursor(cursor))
+		.replace(/\x1b_pi:fc\x07([\s\S]*?)\x1b_pi:\/fc\x07/g, (_match, cursor: string) => replaceCursor(cursor));
 }
 
 function configureCursor(tui: TUI, cursorStyle: CursorStyle): void {

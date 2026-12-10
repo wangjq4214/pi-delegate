@@ -2,34 +2,41 @@
 
 Import from `@wangjq4214/pi-delegate/api`, not delegate's internal source files.
 The API is additive: load the delegate extension normally. Discovery never loads
-or registers it on the consumer's behalf. This boundary is verified on Pi 1.1.0.
+or registers it on the consumer's behalf. This boundary is verified on Pi 1.9.0.
 
 ```typescript
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
-  getDelegateClient,
-  isDelegatedChild,
-  registerParentOnlyTools,
+	getDelegateClient,
+	isDelegatedChild,
+	registerParentOnlyTools,
 } from "@wangjq4214/pi-delegate/api";
 
 export default function consumer(pi: ExtensionAPI) {
-  if (isDelegatedChild()) return;
-  registerParentOnlyTools(pi, ["consumer_work"]);
-  // Register consumer_work only in this parent branch.
-  pi.registerCommand("consumer-run", {
-    handler: async (_args, ctx) => {
-      const client = getDelegateClient(pi);
-      const controller = new AbortController(); // Consumer owns cancellation.
-      const result = await client.execute({
-        task: "Inspect the requested files and report the findings",
-        context: "Explicit scope and acceptance conditions go here",
-        cwd: ctx.cwd,
-        title: "Consumer worker",
-        budget: { maxTurns: 4 },
-      }, ctx, controller.signal);
-      ctx.ui.notify(`${result.details.taskId}: ${result.details.status}`, "info");
-    },
-  });
+	if (isDelegatedChild()) return;
+	registerParentOnlyTools(pi, ["consumer_work"]);
+	// Register consumer_work only in this parent branch.
+	pi.registerCommand("consumer-run", {
+		handler: async (_args, ctx) => {
+			const client = getDelegateClient(pi);
+			const controller = new AbortController(); // Consumer owns cancellation.
+			const result = await client.execute(
+				{
+					task: "Inspect the requested files and report the findings",
+					context: "Explicit scope and acceptance conditions go here",
+					cwd: ctx.cwd,
+					title: "Consumer worker",
+					budget: { maxTurns: 4 },
+				},
+				ctx,
+				controller.signal,
+			);
+			ctx.ui.notify(
+				`${result.details.taskId}: ${result.details.status}`,
+				"info",
+			);
+		},
+	});
 }
 ```
 
@@ -106,13 +113,13 @@ delegate internals.
 
 ```typescript
 if (client.capabilities?.invocationProgress !== true)
-  throw new Error("This consumer requires delegate invocation progress");
+	throw new Error("This consumer requires delegate invocation progress");
 const result = await client.execute(input, ctx, signal, {
-  presentation: "consumer",
-  onProgress(progress) {
-    // Associate this invocation with your own attempt/item, never by title.
-    updateView(progress.taskId, progress.phase, progress.cancelling);
-  },
+	presentation: "consumer",
+	onProgress(progress) {
+		// Associate this invocation with your own attempt/item, never by title.
+		updateView(progress.taskId, progress.phase, progress.cancelling);
+	},
 });
 ```
 

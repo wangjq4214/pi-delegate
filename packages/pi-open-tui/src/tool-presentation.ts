@@ -16,6 +16,21 @@ export { codemodeCalls, selectChildren } from "./tool-presentation-policy.ts";
 type ToolRenderContext = Parameters<NonNullable<ToolRenderers["renderCall"]>>[2];
 const CARD = Symbol("open-tui-tool-card");
 
+type CapturedTool = { name: string } & ToolRenderers & { parameters: unknown };
+
+/**
+ * Registration-only API for capturing a builtin extension's tool definitions. Host builtins may
+ * call more than `registerTool` while loading (codemode 1.9.0 registers a system-prompt handler),
+ * so unknown members resolve to inert functions that never touch a live session.
+ */
+export function captureOnlyApi(onTool: (tool: CapturedTool) => void): ExtensionAPI {
+	const capture = { registerTool: onTool };
+	const inert = () => () => undefined;
+	return new Proxy(capture, {
+		get: (target, property) => property in target ? target[property as keyof typeof target] : inert,
+	}) as unknown as ExtensionAPI;
+}
+
 /** Native identity gates only tool-specific enhancements, never basic styling eligibility. */
 function nativeRenderers(): Map<string, ToolRenderers & { parameters: unknown }> {
 	const cwd = process.cwd();
@@ -25,8 +40,8 @@ function nativeRenderers(): Map<string, ToolRenderers & { parameters: unknown }>
 		host.createGrepToolDefinition(cwd), host.createFindToolDefinition(cwd), host.createLsToolDefinition(cwd),
 	];
 	const native = new Map<string, ToolRenderers & { parameters: unknown }>(definitions.map((tool) => [tool.name, tool as ToolRenderers & { parameters: unknown }]));
-	// Capture a definition on a capture-only stub, not the real API: no tools are re-registered or executed.
-	host.createCodemodeExtension()({ registerTool: (tool: { name: string } & ToolRenderers & { parameters: unknown }) => native.set(tool.name, tool) } as unknown as ExtensionAPI);
+	// Capture definitions on a capture-only stub, not the real API: nothing is registered or executed.
+	host.createCodemodeExtension()(captureOnlyApi((tool) => native.set(tool.name, tool)));
 	return native;
 }
 
@@ -37,7 +52,7 @@ class ToolContainer extends Container {
 		super();
 		this.components = components;
 	}
-	override render(width: number): string[] {
+	override render(width: number): readonly string[] {
 		this.children = this.components();
 		return super.render(width);
 	}

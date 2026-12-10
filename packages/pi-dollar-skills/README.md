@@ -6,7 +6,7 @@ An independent Pi extension for Codex-style skill selection. `/` keeps ordinary 
 
 ## Try it
 
-Tested against Pi 1.4.0. Requires the public `addAutocompleteProvider` and custom trigger-character APIs. Older hosts without that UI API receive a warning; no editor patch is attempted. Host SDK peers are provided by Pi, not bundled.
+Tested against Pi 1.9.0. Requires the public `addAutocompleteProvider` and custom trigger-character APIs. Older hosts without that UI API receive a warning; no editor patch is attempted. Host SDK peers are provided by Pi, not bundled.
 
 From this repository root, preserving the current working directory:
 

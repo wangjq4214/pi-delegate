@@ -11,8 +11,9 @@
 Pi coding agent exposes a collapsed thinking component (`HiddenThinkingComponent`) with a native label target. Upstream `pi-open-tui` introduced a baseline `thinkingPeek` mechanism to preview raw trailing thought text inside this label.
 
 However, several usability and visual issues were identified in practice:
+
 1. **Delta-dependent animation:** The spinner glyph and elapsed timer only progressed when an assistant stream delta arrived. When models entered prolonged deep reasoning or paused between chunk transmissions, the spinner froze completely, creating the misleading impression that the agent or connection had hung.
-2. **Markdown formatting noise:** Raw thinking streams frequently contain markdown syntax (headings like `#`, code fences ```` ``` ````, inline backticks, blockquotes `>`, and bullet lists `-`, `*`, `1.`), which cluttered narrow single- and double-line previews and wasted terminal width.
+2. **Markdown formatting noise:** Raw thinking streams frequently contain markdown syntax (headings like `#`, code fences ` ``` `, inline backticks, blockquotes `>`, and bullet lists `-`, `*`, `1.`), which cluttered narrow single- and double-line previews and wasted terminal width.
 3. **Absence of structured phase context:** Complex thinking processes progress through phases (such as planning, analysis, verification), but users only saw disconnected trailing text fragments without higher-level milestone context.
 4. **Transient settlement clearing:** Upon task settlement (`agent_settled`), a legacy 300ms timer completely cleared the label back to native text, discarding duration telemetry and leaving the collapsed block without historical reasoning summary.
 

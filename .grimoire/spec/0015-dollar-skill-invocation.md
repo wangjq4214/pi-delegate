@@ -27,12 +27,12 @@ Use the skills available to the current Pi session rather than treating hiding s
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Skill discovery | Pi session → extension | Available skill identity, description and source location | Candidate metadata and resolution to the corresponding instructions |
-| Autocomplete composition | Active editor / host provider ↔ extension | Current text, cursor and existing suggestions | Filtered slash suggestions, `$` skill candidates and insertion of the selected reference |
-| Submission preparation | User input → extension → Pi/model context | Request text, skill references and optional images | Full referenced instructions with locations, retaining the user's request and images |
-| Editor coexistence | Pi / Open TUI ↔ extension | Host-managed active editor | Skill interaction without replacing that editor |
+| Seam                     | Connects                                  | Expects                                                   | Provides                                                                                 |
+| ------------------------ | ----------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Skill discovery          | Pi session → extension                    | Available skill identity, description and source location | Candidate metadata and resolution to the corresponding instructions                      |
+| Autocomplete composition | Active editor / host provider ↔ extension | Current text, cursor and existing suggestions             | Filtered slash suggestions, `$` skill candidates and insertion of the selected reference |
+| Submission preparation   | User input → extension → Pi/model context | Request text, skill references and optional images        | Full referenced instructions with locations, retaining the user's request and images     |
+| Editor coexistence       | Pi / Open TUI ↔ extension                 | Host-managed active editor                                | Skill interaction without replacing that editor                                          |
 
 ## End-to-End Tests
 

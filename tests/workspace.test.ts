@@ -82,9 +82,9 @@ test("delegate retains its public Pi manifest and publication boundary", () => {
 		"README.zh-CN.md",
 	]);
 	expect(delegate.peerDependencies).toEqual({
-		"@earendil-works/pi-ai": "*",
-		"@earendil-works/pi-coding-agent": "*",
-		"@earendil-works/pi-tui": "*",
+		"@earendil-works/pi-ai": ">=1.9.0",
+		"@earendil-works/pi-coding-agent": ">=1.9.0",
+		"@earendil-works/pi-tui": ">=1.9.0",
 	});
 });
 
@@ -112,7 +112,7 @@ test("dollar skills is a public independently loadable Pi extension", () => {
 		"@earendil-works/pi-tui",
 	]) {
 		expect(dollar.dependencies?.[host]).toBeUndefined();
-		expect(dollar.peerDependencies[host]).toBe("*");
+		expect(dollar.peerDependencies[host]).toBe(">=1.9.0");
 	}
 });
 

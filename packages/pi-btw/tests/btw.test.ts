@@ -238,7 +238,12 @@ test("bare command opens a focused composer; reopening retains the conversation 
 	expect(h.calls).toHaveLength(0);
 	const emptyChat = h.component?.render(60).join("\n") ?? "";
 	expect(
-		stripVTControlCharacters(emptyChat.replace(CURSOR_MARKER, "")),
+		stripVTControlCharacters(
+			emptyChat
+				.replace(CURSOR_MARKER, "")
+				.replaceAll("\x1b_pi:fc\x07", "")
+				.replaceAll("\x1b_pi:/fc\x07", ""),
+		),
 	).toContain("Ask a side question");
 	expect(h.component?.render(60).join("\n")).toContain(CURSOR_MARKER);
 	h.component?.handleInput("\r");

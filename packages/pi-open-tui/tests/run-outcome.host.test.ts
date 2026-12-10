@@ -50,7 +50,7 @@ async function withHost(
 }
 
 async function createHost(steps: ResponseStep[], options: Options) {
-	assert.equal(VERSION, "1.1.0", "these lifecycle assertions are pinned to Pi 1.1.0");
+	assert.equal(VERSION, "1.9.0", "these lifecycle assertions are pinned to Pi 1.9.0");
 	const cwd = await mkdtemp(join(tmpdir(), "open-tui-outcome-host-"));
 	const agentDir = join(cwd, "agent");
 	const state: RunState = { workingSince: undefined, lastRun: undefined };
@@ -106,7 +106,7 @@ async function createHost(steps: ResponseStep[], options: Options) {
 			defaultProvider: "run-outcome-fixture", defaultModel: "deterministic",
 			compaction: { enabled: false },
 			retry: { enabled: options.retry ?? false, maxRetries: 1, baseDelayMs: options.retryDelayMs ?? 5 },
-			cacheWarming: "off", enableInstallTelemetry: false, enableAnalytics: false,
+			cacheWarming: "off", enableAnalytics: false,
 		});
 		const resourceLoader = new DefaultResourceLoader({
 			cwd, agentDir, settingsManager, noExtensions: true, noSkills: true,
@@ -142,7 +142,7 @@ async function createHost(steps: ResponseStep[], options: Options) {
 		await session.bindExtensions({ mode: "json", onError: (event) => errors.push(event.error) });
 	} catch (error) {
 		session?.dispose();
-		await rm(cwd, { recursive: true, force: true });
+		await rm(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 		throw error;
 	}
 	const activeSession = session;
@@ -154,7 +154,7 @@ async function createHost(steps: ResponseStep[], options: Options) {
 			options.boundaryGate?.release.resolve();
 			for (const step of steps) step.gate?.release.resolve();
 			try { await bounded(activeSession.abort(), "cleanup abort"); }
-			finally { unsubscribe?.(); activeSession.dispose(); await rm(cwd, { recursive: true, force: true }); }
+			finally { unsubscribe?.(); activeSession.dispose(); await rm(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 		},
 		assertFinal(outcome: RunOutcome, calls: number) {
 			assert.deepEqual(errors, [], "host must not swallow assertion/setup/extension errors");
@@ -179,7 +179,7 @@ async function createHost(steps: ResponseStep[], options: Options) {
 
 const limits = { timeout: 15_000, concurrency: false };
 
-test("Pi 1.1.0: success is provisional at before_settle and completed only at settled", limits, async () => {
+test("Pi 1.9.0: success is provisional at before_settle and completed only at settled", limits, async () => {
 	const boundaryGate = gate();
 	await withHost([{ kind: "stop" }], { boundaryGate }, async (h) => {
 		const run = h.prompt();
@@ -195,7 +195,7 @@ test("Pi 1.1.0: success is provisional at before_settle and completed only at se
 	});
 });
 
-test("Pi 1.1.0: terminal provider error produces failed at settlement", limits, async () => {
+test("Pi 1.9.0: terminal provider error produces failed at settlement", limits, async () => {
 	await withHost([{ kind: "error" }], {}, async (h) => {
 		await h.prompt();
 		assert.deepEqual(h.trace.filter((e) => e.type === "agent_before_settle").map((e) => e.outcome), ["error"]);
@@ -203,7 +203,7 @@ test("Pi 1.1.0: terminal provider error produces failed at settlement", limits, 
 	});
 });
 
-test("Pi 1.1.0: abort during an active stream produces interrupted, without before_settle", limits, async () => {
+test("Pi 1.9.0: abort during an active stream produces interrupted, without before_settle", limits, async () => {
 	const streamGate = gate();
 	await withHost([{ kind: "stop", gate: streamGate }], {}, async (h) => {
 		const run = h.prompt();
@@ -219,7 +219,7 @@ test("Pi 1.1.0: abort during an active stream produces interrupted, without befo
 	});
 });
 
-test("Pi 1.1.0: automatic error retry succeeds with no interim final and one continuous timer", limits, async () => {
+test("Pi 1.9.0: automatic error retry succeeds with no interim final and one continuous timer", limits, async () => {
 	await withHost([{ kind: "error", error: "429 rate limit exceeded" }, { kind: "stop" }], { retry: true }, async (h) => {
 		await h.prompt();
 		assert.deepEqual(h.retryEvents.map((e) => [e.type, e.success]), [["auto_retry_start", undefined], ["auto_retry_end", true]]);
@@ -231,7 +231,7 @@ test("Pi 1.1.0: automatic error retry succeeds with no interim final and one con
 	});
 });
 
-test("Pi 1.1.0: cancellation during retry wait is interrupted from public settlement evidence", limits, async () => {
+test("Pi 1.9.0: cancellation during retry wait is interrupted from public settlement evidence", limits, async () => {
 	await withHost([{ kind: "error", error: "429 rate limit exceeded" }], { retry: true, retryDelayMs: 60_000 }, async (h) => {
 		const run = h.prompt();
 		await bounded(h.retryStarted.promise, "automatic retry wait");
@@ -246,7 +246,7 @@ test("Pi 1.1.0: cancellation during retry wait is interrupted from public settle
 	});
 });
 
-test("Pi 1.1.0: tool-phase abort uses the captured operation signal", limits, async () => {
+test("Pi 1.9.0: tool-phase abort uses the captured operation signal", limits, async () => {
 	await withHost([{ kind: "toolUse" }], { abortAtToolStart: true }, async (h) => {
 		await h.prompt();
 		assert.ok(h.trace.some((e) => e.reason === "toolUse"));
@@ -255,7 +255,7 @@ test("Pi 1.1.0: tool-phase abort uses the captured operation signal", limits, as
 	});
 });
 
-test("Pi 1.1.0: real failed tool execution followed by a normal assistant is completed", limits, async () => {
+test("Pi 1.9.0: real failed tool execution followed by a normal assistant is completed", limits, async () => {
 	await withHost([{ kind: "toolUse" }, { kind: "stop" }], {}, async (h) => {
 		await h.prompt();
 		assert.ok(h.trace.some((e) => e.type === "tool_execution_end" && e.isError));
@@ -265,7 +265,7 @@ test("Pi 1.1.0: real failed tool execution followed by a normal assistant is com
 	});
 });
 
-test("Pi 1.1.0: length remains neutral even though the host boundary says completed", limits, async () => {
+test("Pi 1.9.0: length remains neutral even though the host boundary says completed", limits, async () => {
 	await withHost([{ kind: "length" }], {}, async (h) => {
 		await h.prompt();
 		assert.ok(h.trace.some((e) => e.reason === "length"));
@@ -274,7 +274,7 @@ test("Pi 1.1.0: length remains neutral even though the host boundary says comple
 	});
 });
 
-test("Pi 1.1.0: before_settle continuation supersedes provisional completion without resetting time", limits, async () => {
+test("Pi 1.9.0: before_settle continuation supersedes provisional completion without resetting time", limits, async () => {
 	const continuationGate = gate();
 	await withHost([{ kind: "stop" }, { kind: "error", gate: continuationGate }], {
 		boundary: (_event, count) => count === 1 ? { continue: true, entries: [{ type: "custom_message", customType: "outcome-continuation", content: "continue once", display: false }] } : undefined,
@@ -293,7 +293,7 @@ test("Pi 1.1.0: before_settle continuation supersedes provisional completion wit
 	});
 });
 
-test("Pi 1.1.0: public settlement distinguishes late before_settle cancellation", limits, async () => {
+test("Pi 1.9.0: public settlement distinguishes late before_settle cancellation", limits, async () => {
 	for (const cancel of [false, true]) {
 		const boundaryGate = gate();
 		await withHost([{ kind: "stop" }], { boundaryGate }, async (h) => {

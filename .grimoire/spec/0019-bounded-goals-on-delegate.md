@@ -106,75 +106,87 @@ Goal is the opt-in coordination layer; delegate remains the execution layer. Goa
 
 For creation, the accepted flow is natural-language request → ordinary parent-agent discussion → structured draft → runtime-owned Start/Cancel confirmation → existing execution lifecycle. The parent proposes the draft; the runtime owns confirmation and activation. For example, `/goal Fix the parser regression and keep existing tests passing` enters discussion, not execution. Once the user supplies an allowance, the confirmation presents the resulting objective, conditions, allowance and actual working directory. Only the user's Start action crosses into autonomous execution. Draft-storage details and exact host UI calls are not part of this requirements contract.
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Goal controls | User/parent → goal | Objective, acceptance conditions, explicit allowance, pause/resume intent | Inspectable progress, remaining allowance, review/stop reasons; no hidden autonomous start |
-| Draft discussion | User ↔ current parent agent | Natural-language objective, clarifications, revised conditions and explicit allowance | An editable structured proposal; no active goal or goal-driven dispatch |
-| Draft submission | Parent agent → goal runtime | Proposed objective, acceptance conditions and allowance | Validated draft for display; no model-granted execution authority; parent-only reachability |
-| Start confirmation | User ↔ goal runtime → existing goal controller | Displayed draft and working directory, explicit user Start/Cancel action | Activation only for the confirmed values; invalidation on changes; cancellation without execution |
-| Public execution capability | Goal → delegate runtime | Explicit work/context/cwd/settings and owned cancellation | Shared admission/task identity, status/results, available usage and cleanup; unchanged ordinary calls |
-| Goal journal | Goal ↔ user-global Pi storage | Goal-specific version/identity/cwd and typed progress/attempt records | Recoverable state outside the project; errors instead of silent replacement/local fallback |
-| Independent review | Coordinator → fresh delegated reviewer | Current criteria and relevant evidence | Assessment bound to current goal/result state, consuming the same allowance |
-| Runtime boundary | Host/delegate lifecycle → goal | Scope invalidation and terminal observations | Revoked dispatch authority, owned cleanup and saved unfinished state; explicit recovery only |
+| Seam                        | Connects                                       | Expects                                                                               | Provides                                                                                              |
+| --------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Goal controls               | User/parent → goal                             | Objective, acceptance conditions, explicit allowance, pause/resume intent             | Inspectable progress, remaining allowance, review/stop reasons; no hidden autonomous start            |
+| Draft discussion            | User ↔ current parent agent                    | Natural-language objective, clarifications, revised conditions and explicit allowance | An editable structured proposal; no active goal or goal-driven dispatch                               |
+| Draft submission            | Parent agent → goal runtime                    | Proposed objective, acceptance conditions and allowance                               | Validated draft for display; no model-granted execution authority; parent-only reachability           |
+| Start confirmation          | User ↔ goal runtime → existing goal controller | Displayed draft and working directory, explicit user Start/Cancel action              | Activation only for the confirmed values; invalidation on changes; cancellation without execution     |
+| Public execution capability | Goal → delegate runtime                        | Explicit work/context/cwd/settings and owned cancellation                             | Shared admission/task identity, status/results, available usage and cleanup; unchanged ordinary calls |
+| Goal journal                | Goal ↔ user-global Pi storage                  | Goal-specific version/identity/cwd and typed progress/attempt records                 | Recoverable state outside the project; errors instead of silent replacement/local fallback            |
+| Independent review          | Coordinator → fresh delegated reviewer         | Current criteria and relevant evidence                                                | Assessment bound to current goal/result state, consuming the same allowance                           |
+| Runtime boundary            | Host/delegate lifecycle → goal                 | Scope invalidation and terminal observations                                          | Revoked dispatch authority, owned cleanup and saved unfinished state; explicit recovery only          |
 
 ## End-to-End Tests
 
 ### A. Create, execute and independently complete
+
 - **Given:** A goal with acceptance conditions, an explicit allowance sufficient for the exercised dispatches, and a usable delegate integration.
 - **When:** The parent coordinates a bounded work unit, retrieves the worker result, and requests independent review of the resulting evidence.
 - **Then:** Both attempts use the shared delegate runtime and consume the goal allowance. A worker's `completed` result alone leaves the goal unfinished; affirmative current review permits completion. Progress, attempts and review are inspectable from the global record.
 
 ### B. No project-local bookkeeping, including root overrides
+
 - **Given:** A clean project directory and a user-global Pi root, tested both with the default and a configured `PI_CODING_AGENT_DIR`.
 - **When:** A goal is created, progresses, pauses and is loaded again.
 - **Then:** Goal records and any auxiliary goal storage exist only under that global root's `goals/` namespace; no project-local goal file, `.pi/` metadata, lock or checkpoint appears. Native Pi session files are not rewritten to store the goal. A global storage error is reported without a local fallback.
 
 ### C. Recover without reviving or blindly replaying work
+
 - **Given:** A saved unfinished goal with an interrupted attempt, existing project changes and a now-invalid delegate handle.
 - **When:** Pi restarts, then the user explicitly resumes with a finite allowance.
 - **Then:** Loading alone dispatches nothing. Resume checks the stored working directory and actual effects, explains the interrupted attempt, and uses fresh execution only for reassessed remaining work. Launching Pi from another project does not silently redirect the goal there; a missing work directory blocks execution.
 
 ### D. Pause races with worker/reviewer settlement
+
 - **Given:** Goal-owned queued/running work or review alongside an unrelated ordinary delegation.
 - **When:** The user pauses while a child result or continuation is arriving.
 - **Then:** No further goal dispatch is admitted, goal-owned children are cancelled through delegate and cleanup is observed, available results/effects remain, and late completion cannot restart or incorrectly complete the goal. The unrelated delegation retains its own lifecycle.
 
 ### E. Exhaust the shared allowance before review
+
 - **Given:** A finite allowance with only enough remaining capacity for the worker but not the required subsequent review.
 - **When:** The worker returns success.
 - **Then:** The goal pauses unfinished with an exhausted-allowance reason. Neither review nor an extra wrap-up/repair model call runs without renewed explicit authorization. Reloading does not replenish consumed capacity, and individual child completion does not reset it.
 
 ### F. Reject or invalidate a completion assessment
+
 - **Given:** A worker claims success but the independent reviewer finds an unmet acceptance condition, fails, is cancelled, or assessed an earlier result state.
 - **When:** The coordinator processes that assessment.
 - **Then:** The goal remains unfinished with the available assessment/error reason saved. Further work/review respects remaining allowance and pause controls; missing evidence is disclosed instead of treated as approval.
 
 ### G. Co-load goal and delegate without duplicate runtime ownership
+
 - **Given:** Both packages loaded in the parent and ordinary synchronous/background delegate calls already supported.
 - **When:** Goal dispatches work and the user also invokes ordinary delegate tools.
 - **Then:** Registration, task discovery, admission and usage have one shared owner, with no double charge or duplicated execution. Background results remain query-only; waiting remains status-only. A delegated child cannot inherit authority to operate the parent's goal loop.
 
 ### H. Unsafe journal recovery does not launch work
+
 - **Given:** Goal records with an interrupted write, an unsupported version or competing ownership, and previously committed progress.
 - **When:** The records are inspected or resume is requested.
 - **Then:** Valid saved progress is not silently replaced. Unsafe reconstruction produces a visible error/recovery-needed state and no duplicate or newly inferred execution. Missing external evidence remains visibly unavailable.
 
 ### I. Natural-language request through confirmed execution
+
 - **Given:** An idle parent, usable delegate integration and no active goal.
 - **When:** The user enters `/goal Fix the parser regression and keep existing tests passing`, resolves any necessary questions, supplies an explicit allowance and chooses Start on the runtime confirmation.
 - **Then:** The user never authors JSON. The current parent organizes the objective and acceptance conditions. No goal worker, reviewer or autonomous continuation runs during discussion. The confirmation displays those values, the allowance and actual working directory. Start activates the confirmed goal through the existing controller and execution flow, with R4 accounting and R6 review still required.
 
 ### J. Missing allowance, cancellation or dismissal does not start work
+
 - **Given:** A natural-language draft whose allowance has not been supplied, or a complete draft awaiting confirmation.
 - **When:** The user has not provided an allowance, chooses Cancel, or dismisses confirmation without choosing Start.
 - **Then:** Missing allowance prompts a question rather than a default. There is no active goal, goal worker/reviewer dispatch or queued goal-driven continuation from that draft. Ordinary clarification remains ordinary chat and is not represented as already covered by goal execution allowance.
 
 ### K. Revised draft cannot reuse old confirmation
+
 - **Given:** A draft displayed for confirmation.
 - **When:** The objective, acceptance conditions, allowance or working directory changes, and an old confirmation action is subsequently received.
 - **Then:** That action cannot activate the revised draft. A new confirmation must display and authorize the changed values before execution can start.
 
 ### L. Model output cannot manufacture user authorization
+
 - **Given:** A draft-submission capability available to the parent agent, with no valid affirmative runtime confirmation.
 - **When:** The model submits structured data claiming approval, interprets a chat reply as permission, or attempts activation while user confirmation is unavailable.
 - **Then:** No goal execution or automatic continuation starts. Only the runtime-owned affirmative user action for the displayed draft grants activation. Delegated children cannot reach the parent-only draft-submission capability, including through discovery or codemode.
@@ -212,14 +224,14 @@ The user's subsequent explicit `grimoire-loop` invocation authorized implementat
 
 Implemented in `packages/pi-goal/` with delegate's supported `/api` entry. Goal remains a private local workspace package and must be loaded alongside delegate; npm dependency installation alone does not load a Pi extension. The implementation plan is saved locally at `.grimoire/plans/0027-bounded-goals-on-delegate.md` (existing ignore policy applies).
 
-| Requirement | Implemented behavior and verification |
-| --- | --- |
-| R1 | Baseline `controller.ts`, `index.ts` and command/tool contracts; controller tests and actual-host creation → work → explicit evidence acceptance → independent review. Worker completion alone remains pending. The amended R1.3 creation entry depends on R7 and is not covered by this historical verification. |
-| R2 | Delegate `api.ts`/`api-service.ts` reuse registration's execution, records, admission and accounting; API registration, published-files-only declarations/import, source/built co-load in both orders, shared query/usage and direct/search/codemode child-exclusion tests. Ordinary delegate regressions pass. |
-| R3 | `model.ts`/`store.ts` implement global-root JSONL checkpoints and exclusive ownership; isolated storage fault/collision/permission/corruption tests and actual-host default/override roots with no project bookkeeping. A missing global store lists empty without creating local files. |
-| R4 | One explicitly supplied finite allowance charges coordinator, worker and reviewer dispatches; core and native-host tests cover exhaustion, no reset/reload autorun, ordinary continuation, and source/built pending-boundary pause with no new request/attempt/child. |
-| R5 | Synchronous authority revocation, owned AbortSignal cancellation and cleanup, explicit recovery/cwd/artifact reinspection, before/committed navigation invalidation and late-result guards; controller fault injection, real process-exit recovery, host pause/navigation/reload/shutdown and unrelated-background isolation. Shared runner retains available bounded manual-cancellation text and already collected final-output previews/paths. |
-| R6 | Fresh delegated reviewer, explicit current approval gate and regular-file evidence fingerprints; rejection/error/partial/malformed output, changed evidence, late approval and pause-during-completion-commit regressions. Directory artifacts are explicitly unsupported rather than inaccurately fingerprinted. |
+| Requirement | Implemented behavior and verification                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1          | Baseline `controller.ts`, `index.ts` and command/tool contracts; controller tests and actual-host creation → work → explicit evidence acceptance → independent review. Worker completion alone remains pending. The amended R1.3 creation entry depends on R7 and is not covered by this historical verification.                                                                                                                                 |
+| R2          | Delegate `api.ts`/`api-service.ts` reuse registration's execution, records, admission and accounting; API registration, published-files-only declarations/import, source/built co-load in both orders, shared query/usage and direct/search/codemode child-exclusion tests. Ordinary delegate regressions pass.                                                                                                                                   |
+| R3          | `model.ts`/`store.ts` implement global-root JSONL checkpoints and exclusive ownership; isolated storage fault/collision/permission/corruption tests and actual-host default/override roots with no project bookkeeping. A missing global store lists empty without creating local files.                                                                                                                                                          |
+| R4          | One explicitly supplied finite allowance charges coordinator, worker and reviewer dispatches; core and native-host tests cover exhaustion, no reset/reload autorun, ordinary continuation, and source/built pending-boundary pause with no new request/attempt/child.                                                                                                                                                                             |
+| R5          | Synchronous authority revocation, owned AbortSignal cancellation and cleanup, explicit recovery/cwd/artifact reinspection, before/committed navigation invalidation and late-result guards; controller fault injection, real process-exit recovery, host pause/navigation/reload/shutdown and unrelated-background isolation. Shared runner retains available bounded manual-cancellation text and already collected final-output previews/paths. |
+| R6          | Fresh delegated reviewer, explicit current approval gate and regular-file evidence fingerprints; rejection/error/partial/malformed output, changed evidence, late approval and pause-during-completion-commit regressions. Directory artifacts are explicitly unsupported rather than inaccurately fingerprinted.                                                                                                                                 |
 
 Joint Code Risk and Intent Check initially found four blockers: pause during completion persistence, nested directory evidence freshness, irrevocable returned continuation, and manual-cancellation output loss. Each was fixed and its affected paths reassessed; regressions demonstrated failure before correction and passing behavior afterward. Native testing additionally corrected the mistaken assumption that a pre-proposal `context.canContinue:false` forbids adding a continuation. Final integrated verification caught and fixed loss of an already formatted output preview/path when cancellation occurs during graceful cleanup; the existing RPC regression now passes without weakening its assertions.
 
@@ -237,15 +249,15 @@ The user's new explicit `grimoire-loop` invocation authorized implementation, te
 
 Implemented in [creation.ts](../../packages/pi-goal/src/creation.ts) and the existing goal entry point. The current parent discusses the natural-language request; `goal_propose` submits copied, immutable values to native Start/Cancel confirmation. Confirmation and awaited creation remain inside one live cancellable tool invocation. The initial coordinator allowance is persisted before returning control to sibling/nested tools; native boundary admission reuses that charge, while `turn_start` consumes the handoff for direct mixed-batch/codemode continuation. Work/review cannot dispatch while activation is still settling. The `/goal` command retains idle-parent admission, and no second executor, detached approval/idle callback, journal schema or ordinary delegate delivery change was added.
 
-| Requirement / scenario | Current implementation and evidence |
-| --- | --- |
-| R1.3, R7.1–2 / I | Natural-language command and current-parent draft context; actual pinned-host source/built creation, follow-up allowance and both extension co-load orders. No handwritten JSON is required; JSON with a claimed approval is not a creation shortcut. |
-| R7.3 / I–J | Draft state is session-local and non-executing. Held native confirmation asserts no journal, worker/reviewer or goal continuation; missing allowance prompts ordinary clarification with no default or automatic drafting loop. Normal clarification model usage remains distinct from execution allowance. |
-| R7.4–5 / I–J, L | Positive safe-integer validation, displayed objective/conditions/allowance/cwd and exact native Start/Cancel result. Unit/adapter tests reject missing/invalid allowance, invented approval fields, unavailable UI, transport failure and non-Start responses. Native Cancel/dismissal produces no execution or extra drafting generation. |
-| R7.6 / J–L | Frozen copied snapshots, identity/cwd binding and invalidation on changes. Native steering changes allowance while confirmation is held; the late old Start cannot activate either draft. Native pause/abort and source/built initial-admission revocation tests pass. Controlled adapter tests hold real creation/persistence, revoke authority before completion, and verify paused durable state, no dispatch and released leases. |
-| R7.7, R4 / I, L | Existing controller/journal/delegate ownership and independent review retained. Source/built mixed-tool and parent-codemode creation with allowance 1 cannot start a worker; allowance 3 produces exactly coordinator/worker/reviewer without double-charging the initial coordinator. Direct-turn and concurrent-activation adapter cases cover the two handoff paths and the activation guard. |
-| R7.8 / L, G | `goal_propose` joins the existing parent-only declaration. Actual fresh children cannot register, discover or call goal tools, including through search and codemode; source/built shared-runtime integration remains passing. |
-| R1–R6 / A–H | Existing controller/storage tests and all 18 prior actual-host integration/lifecycle scenarios were retained or migrated to the confirmed natural-language entry, including exhaustion, independent review, pause isolation, recovery and global roots. |
+| Requirement / scenario | Current implementation and evidence                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1.3, R7.1–2 / I       | Natural-language command and current-parent draft context; actual pinned-host source/built creation, follow-up allowance and both extension co-load orders. No handwritten JSON is required; JSON with a claimed approval is not a creation shortcut.                                                                                                                                                                                 |
+| R7.3 / I–J             | Draft state is session-local and non-executing. Held native confirmation asserts no journal, worker/reviewer or goal continuation; missing allowance prompts ordinary clarification with no default or automatic drafting loop. Normal clarification model usage remains distinct from execution allowance.                                                                                                                           |
+| R7.4–5 / I–J, L        | Positive safe-integer validation, displayed objective/conditions/allowance/cwd and exact native Start/Cancel result. Unit/adapter tests reject missing/invalid allowance, invented approval fields, unavailable UI, transport failure and non-Start responses. Native Cancel/dismissal produces no execution or extra drafting generation.                                                                                            |
+| R7.6 / J–L             | Frozen copied snapshots, identity/cwd binding and invalidation on changes. Native steering changes allowance while confirmation is held; the late old Start cannot activate either draft. Native pause/abort and source/built initial-admission revocation tests pass. Controlled adapter tests hold real creation/persistence, revoke authority before completion, and verify paused durable state, no dispatch and released leases. |
+| R7.7, R4 / I, L        | Existing controller/journal/delegate ownership and independent review retained. Source/built mixed-tool and parent-codemode creation with allowance 1 cannot start a worker; allowance 3 produces exactly coordinator/worker/reviewer without double-charging the initial coordinator. Direct-turn and concurrent-activation adapter cases cover the two handoff paths and the activation guard.                                      |
+| R7.8 / L, G            | `goal_propose` joins the existing parent-only declaration. Actual fresh children cannot register, discover or call goal tools, including through search and codemode; source/built shared-runtime integration remains passing.                                                                                                                                                                                                        |
+| R1–R6 / A–H            | Existing controller/storage tests and all 18 prior actual-host integration/lifecycle scenarios were retained or migrated to the confirmed natural-language entry, including exhaustion, independent review, pause isolation, recovery and global roots.                                                                                                                                                                               |
 
 Joint assessment and affected rechecks found and resolved two consequential admission defects. First, a real-host counterexample showed detached approved activation could survive native abort during a later `agent_settled` handler; live-tool activation removes that inactive authorization window. Second, real mixed-tool and codemode counterexamples spent allowance 1 on a worker before initial coordinator accounting; precharging before returning authority, tracking the first native turn and guarding concurrent work/review close that bypass without double-charging. Both paths have concrete failing-before-correction evidence and passing affected tests. Final coordinator rechecks reconciled the Code Risk findings and Intent Check gaps; no confirmed blocker remains. Controlled persistence-cancellation cases also close the review's outstanding adapter-evidence gap.
 

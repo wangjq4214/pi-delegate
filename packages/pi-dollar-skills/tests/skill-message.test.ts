@@ -69,7 +69,12 @@ function fixture() {
 	const component = new CustomMessageComponent(message, render);
 	const root = render(
 		message,
-		{ expanded: false, outputPad: 1 },
+		{
+			expanded: false,
+			outputPad: 1,
+			keyText: () => "",
+			keyHint: (_key, description) => description,
+		},
 		hostTheme.theme,
 	);
 	if (!(root instanceof Container)) throw new Error("missing message view");
@@ -85,8 +90,10 @@ function fixture() {
 	return { message, render, component, cards, user };
 }
 
-const plain = (component: { render(width: number): string[] }, width = 80) =>
-	stripTerminalSequences(component.render(width).join("\n"));
+const plain = (
+	component: { render(width: number): readonly string[] },
+	width = 80,
+) => stripTerminalSequences(component.render(width).join("\n"));
 
 const isExpanded = (card: SkillInvocationMessageComponent) =>
 	plain(card).includes("INSTRUCTIONS");

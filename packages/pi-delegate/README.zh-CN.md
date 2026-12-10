@@ -20,7 +20,7 @@ pi-delegate 是一个 Pi TypeScript 扩展，通过 RPC 启动一次性子 agent
 
 - 本地安装需要 Git 和 Bun 1.4.1 或更高版本。
 - Node.js 22.19 或更高版本。Pi 在 Bun 下运行时，子进程需要能从 `PATH` 找到 `node`。
-- 兼容的 Pi 宿主。本扩展已在 `@earendil-works/pi-coding-agent@1.1.0` 上验证；其他宿主版本尚未验证。
+- 兼容的 Pi 宿主。本扩展已在 `@earendil-works/pi-coding-agent@1.9.0` 上验证；其他宿主版本尚未验证。
 
 ## 安装
 
@@ -70,8 +70,8 @@ pi install /absolute/path/to/checkout/packages/pi-delegate
 
 ```json
 {
-  "task": "Review error handling in src/ and report findings with file paths",
-  "context": "Analyze only; do not modify files"
+	"task": "Review error handling in src/ and report findings with file paths",
+	"context": "Analyze only; do not modify files"
 }
 ```
 
@@ -79,22 +79,22 @@ pi install /absolute/path/to/checkout/packages/pi-delegate
 
 ```json
 {
-  "task": "Analyze test coverage and report gaps",
-  "context": "Analyze only; do not modify files",
-  "background": true
+	"task": "Analyze test coverage and report gaps",
+	"context": "Analyze only; do not modify files",
+	"background": true
 }
 ```
 
 后台任务结束时不会自动发送完成消息，也不会唤醒主 agent。请通过 `delegate_list` 发现任务，再用 `delegate_status` 按需获取结果。
 
-| 工具 | 用途 |
-| --- | --- |
-| `delegate` | 启动全新的同步或后台子 agent。 |
-| `delegate_list` | 返回当前会话／分支内的有界任务摘要。 |
-| `delegate_wait` | 等待指定任务，只返回状态，不附带报告。 |
-| `delegate_status` | 使用精确 `taskId` 查看同步或后台任务详情。 |
-| `delegate_cancel` | 取消后台任务并等待资源清理。 |
-| `delegate_steer` | 使用 `taskId` 向活跃后台任务提交纯文本指令。 |
+| 工具              | 用途                                         |
+| ----------------- | -------------------------------------------- |
+| `delegate`        | 启动全新的同步或后台子 agent。               |
+| `delegate_list`   | 返回当前会话／分支内的有界任务摘要。         |
+| `delegate_wait`   | 等待指定任务，只返回状态，不附带报告。       |
+| `delegate_status` | 使用精确 `taskId` 查看同步或后台任务详情。   |
+| `delegate_cancel` | 取消后台任务并等待资源清理。                 |
+| `delegate_steer`  | 使用 `taskId` 向活跃后台任务提交纯文本指令。 |
 
 不想反复查询时，可调用 `delegate_wait`，传入 `{ "taskIds": ["<精确 taskId>"] }`。默认等待任一任务结束，超时 30 秒；可选 `condition: "all"` 等待全部，并用正数 `timeoutSeconds` 设置最多 120 秒。完成、失败、取消和不完整都算结束。返回仅含状态，报告仍通过 `delegate_status` 单独获取；超时或取消等待不取消后台任务。详见[显式等待](docs/usage.md#explicit-waiting)。
 
@@ -103,7 +103,10 @@ pi install /absolute/path/to/checkout/packages/pi-delegate
 两种模式都可选择执行上限：
 
 ```json
-{ "task": "分析核心风险，并如实报告未完成工作", "budget": { "maxSeconds": 120, "maxTurns": 8 } }
+{
+	"task": "分析核心风险，并如实报告未完成工作",
+	"budget": { "maxSeconds": 120, "maxTurns": 8 }
+}
 ```
 
 每个省略的维度均不受限，不增加默认强制预算。秒数必须为正有限数，轮次必须为正整数（零无效）。子 agent 开始工作前会收到预算说明。时间不包含排队／初始化，但包含 provider／工具及等待；轮次指完成的 assistant 响应及其关联工具。观察到任一上限即取消，不提供额外报告生成机会。结果明确标识预算取消并保留可用的部分文本／usage；不会回滚副作用，也不保证瞬时停止进程。详见[执行预算](docs/usage.md#optional-execution-budget)。

@@ -87,13 +87,13 @@ This describes required ownership and exchanges, not a prescribed new module/cla
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Invocation capture | Parent delegate input → accepted task/queued execution | Optional valid time/turn maxima | Isolated effective budget; invalid input rejected before child launch (R1) |
-| Prompt composition | Effective budget + task/context/report convention → original child prompt | Accepted budget and existing prompt content | Upfront child-visible values and planning/stop semantics without extra permissions or output-format changes (R2) |
-| Task observations | Original-task start, elapsed clock and completed-turn events → budget eligibility | Same task's running lifecycle, no queue/startup contribution | Inclusive OR stop trigger, held-time observation and deduplication (R3) |
-| Cancellation ownership | Budget trigger → runner and existing synchronous/background owner | Due threshold and stop metadata | Cancelled outcome, control/timer closure and cleanup before capacity release (R4) |
-| Retention/accounting | Observed text/usage + final readback when possible → result, retained records and ledger | Available data, including incomplete responses | Clearly partial output, attributable stop cause and no duplicate usage charge (R4–R5) |
+| Seam                   | Connects                                                                                 | Expects                                                      | Provides                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Invocation capture     | Parent delegate input → accepted task/queued execution                                   | Optional valid time/turn maxima                              | Isolated effective budget; invalid input rejected before child launch (R1)                                       |
+| Prompt composition     | Effective budget + task/context/report convention → original child prompt                | Accepted budget and existing prompt content                  | Upfront child-visible values and planning/stop semantics without extra permissions or output-format changes (R2) |
+| Task observations      | Original-task start, elapsed clock and completed-turn events → budget eligibility        | Same task's running lifecycle, no queue/startup contribution | Inclusive OR stop trigger, held-time observation and deduplication (R3)                                          |
+| Cancellation ownership | Budget trigger → runner and existing synchronous/background owner                        | Due threshold and stop metadata                              | Cancelled outcome, control/timer closure and cleanup before capacity release (R4)                                |
+| Retention/accounting   | Observed text/usage + final readback when possible → result, retained records and ledger | Available data, including incomplete responses               | Clearly partial output, attributable stop cause and no duplicate usage charge (R4–R5)                            |
 
 ## End-to-End Tests
 

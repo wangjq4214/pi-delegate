@@ -73,44 +73,50 @@ Expose a bounded, cancellable observation over the existing scope-local task rec
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Parent invocation | Registered `delegate_wait` → current-scope observation | Exact selected IDs, any/all condition, timeout, invocation cancellation | Validated bounded waiting; explicit return reason and selected task statuses, no report bodies |
-| Task observations | Existing acceptance/progress/terminal publication → wait condition | Shared record identity, current status and available terminal result | Consistent initial and subsequent checks; no missed terminal transition or dependency on TUI mounting |
-| Lifetime | Scope invalidation and invocation abort → active waits | Originating scope identity and cancellation boundary | Obsolete waits end and dispose their own resources, without taking over execution cleanup |
-| Report retrieval | Wait response → existing `delegate_status` | Exact taskId when the parent wants a report | Existing retained result/diagnostic access, unchanged defaults and accounting |
-| Child reconstruction | Parent management-tool registration → inheritance exclusion | New management tool identity | Wait capability remains parent-only, with existing child-tool inheritance preserved |
+| Seam                 | Connects                                                           | Expects                                                                 | Provides                                                                                              |
+| -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Parent invocation    | Registered `delegate_wait` → current-scope observation             | Exact selected IDs, any/all condition, timeout, invocation cancellation | Validated bounded waiting; explicit return reason and selected task statuses, no report bodies        |
+| Task observations    | Existing acceptance/progress/terminal publication → wait condition | Shared record identity, current status and available terminal result    | Consistent initial and subsequent checks; no missed terminal transition or dependency on TUI mounting |
+| Lifetime             | Scope invalidation and invocation abort → active waits             | Originating scope identity and cancellation boundary                    | Obsolete waits end and dispose their own resources, without taking over execution cleanup             |
+| Report retrieval     | Wait response → existing `delegate_status`                         | Exact taskId when the parent wants a report                             | Existing retained result/diagnostic access, unchanged defaults and accounting                         |
+| Child reconstruction | Parent management-tool registration → inheritance exclusion        | New management tool identity                                            | Wait capability remains parent-only, with existing child-tool inheritance preserved                   |
 
 ## End-to-End Tests
 
 These are future acceptance scenarios, not executed tests.
 
 ### T1 — Wait once, then explicitly retrieve the report (R1–R3, R5)
+
 - **Given:** A supported long-lived parent session and a controlled background task with recognizable report text.
 - **When:** The parent invokes `delegate_wait` without condition/timeout overrides and the child ends before the default timeout, then calls `delegate_status`.
 - **Then:** Waiting returns on the default any condition with correct ID/status and return reason, without the report in text or structured details. The explicit status query returns the retained report. No automatic message/wake-up or duplicate usage charge occurs.
 
 ### T2 — Any/all, initial terminal states and terminal outcomes (R1, R3)
+
 - **Given:** Selected synchronous/background records covering queued, initializing, running and terminal states, with completed/incomplete/failed/cancelled outcomes.
 - **When:** Any/all waits run with an initially terminal record, a mix of terminal and active records, and controlled concurrent completions; an unrelated task also ends.
 - **Then:** Any can return immediately for an already-terminal selected record; all waits for every selected record. Each terminal outcome counts, cancellation-in-progress alone does not, and unrelated completion cannot satisfy the condition. Returned status snapshots match the selected IDs; synchronous invocation ownership is unchanged.
 
 ### T3 — Default/custom timeout without task cancellation (R2–R3)
+
 - **Given:** Selected work held in queue/initialization/execution past the wait deadline.
 - **When:** The parent waits with the default 30-second timeout and valid custom timeouts including the 120-second ceiling, then later queries or waits again. Invalid values are submitted separately.
 - **Then:** Each wait times out with current statuses and a distinguishable timeout reason, without affecting task state or budgets. Later observation still works. Malformed/nonfinite/over-ceiling values fail without starting a wait. Controlled clock tests may verify long deadlines without wall-clock sleeps.
 
 ### T4 — Exact IDs and no silently reduced set (R1, R4)
+
 - **Given:** Valid selected tasks plus an unknown/foreign/old-scope ID, including a case where a valid selected task is already terminal.
 - **When:** The parent submits the mixed selection or an invalid empty selection.
 - **Then:** The request fails explicitly rather than reporting success for just the valid subset or creating work. Numeric labels/abbreviations do not resolve as exact IDs; existing tasks remain unaffected.
 
 ### T5 — Abort, independent concurrent waits and lifecycle invalidation (R4–R5)
+
 - **Given:** Two waits over active background work and controlled scope/session/reload/shutdown boundaries.
 - **When:** One waiting invocation is aborted; in a separate case its originating scope is invalidated while waiting, including races with task completion and timeout.
 - **Then:** Aborting one wait leaves the other wait and accepted background work intact. Scope invalidation ends old waits without migrating them to destination records, while existing owners perform their normal cleanup. Every exit releases wait-owned resources once and cannot later publish another result.
 
 ### T6 — Public-tool and parent-only integration (R3, R5)
+
 - **Given:** A real supported Pi parent runtime, deterministic child fixtures, full/truncated/failure reports and reconstructed children with discovery/nested-tool access.
 - **When:** The parent waits and retrieves results; children attempt to discover or invoke waiting; existing list/status/control flows are exercised.
 - **Then:** Waiting works without TUI mounting, leaks no reports through either result channel, adds no execution lease/consumption charge and remains unavailable to children. Existing query output, control ownership, retained results and query-only completion remain compatible.
@@ -139,13 +145,13 @@ After the spec-only refinement endpoint above, the user explicitly invoked `grim
 
 The loop used implement → test → inline review/check → integrated verification and formatting, without a separate plan or ticket set. `src/task-wait.ts` owns bounded observation over existing records; registration and child exclusion are additive. The wire fields are `taskIds`, `condition` and `timeoutSeconds`; responses contain `reason` and `tasks[{taskId,status}]` only. Positive fractional timeouts are supported, duplicate IDs count once, and cancelled/invalidated waits return empty task snapshots.
 
-| Criterion | Evidence |
-| --- | --- |
-| R1: selected tasks, any/all and all terminal outcomes | Deterministic task-wait tests; real RPC with pending synchronous/background tasks and already-cancelled queued work |
-| R2: bounded independent timeout | Controlled-clock tests for the 30-second default, fractional waits and 120-second ceiling; actual-host timeout without stopping children |
-| R3: status-only payload and separate reports | Exact text/details projection assertions, failed-task public wait, retained full-query report/usage checks and direct parent-model invocation |
-| R4: identity, abort, races and invalidation | Unknown/mixed-ID tests; independent waits, cleanup, completion/timeout/abort/invalidation races; registration hooks for before-tree, committed tree, shutdown and session-start invalidation |
-| R5: unchanged ownership/accounting and parent-only access | Existing regression suite; inheritance validation and actual children attempting direct, tool-search and codemode access; updated paired READMEs and usage/runtime/roadmap |
+| Criterion                                                 | Evidence                                                                                                                                                                                     |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1: selected tasks, any/all and all terminal outcomes     | Deterministic task-wait tests; real RPC with pending synchronous/background tasks and already-cancelled queued work                                                                          |
+| R2: bounded independent timeout                           | Controlled-clock tests for the 30-second default, fractional waits and 120-second ceiling; actual-host timeout without stopping children                                                     |
+| R3: status-only payload and separate reports              | Exact text/details projection assertions, failed-task public wait, retained full-query report/usage checks and direct parent-model invocation                                                |
+| R4: identity, abort, races and invalidation               | Unknown/mixed-ID tests; independent waits, cleanup, completion/timeout/abort/invalidation races; registration hooks for before-tree, committed tree, shutdown and session-start invalidation |
+| R5: unchanged ownership/accounting and parent-only access | Existing regression suite; inheritance validation and actual children attempting direct, tool-search and codemode access; updated paired READMEs and usage/runtime/roadmap                   |
 
 Verification on Bun 1.4.1 / Node 24.22.1 with pinned Pi 1.1.0:
 

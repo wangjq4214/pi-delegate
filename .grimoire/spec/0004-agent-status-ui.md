@@ -113,13 +113,13 @@ Spec 0003 excludes new parent pressure telemetry from that feature's scope. This
 - Keep the existing English activity/outcome and pressure text. Color is supplementary, not the only way to identify status, and does not change its execution or acknowledgement meaning.
 - Style activity/outcome text with the active Pi theme's semantic foreground roles:
 
-| Activity/outcome | Pi theme role |
-| --- | --- |
-| `running…`, `thinking…`, `toolcall · <tool name>` | `accent` |
-| `completed` | `success` |
-| `incomplete` | `warning` |
-| `failed` | `error` |
-| `initializing…`, `finishing…`, `cancelled` | `muted` |
+| Activity/outcome                                  | Pi theme role |
+| ------------------------------------------------- | ------------- |
+| `running…`, `thinking…`, `toolcall · <tool name>` | `accent`      |
+| `completed`                                       | `success`     |
+| `incomplete`                                      | `warning`     |
+| `failed`                                          | `error`       |
+| `initializing…`, `finishing…`, `cancelled`        | `muted`       |
 
 - Independently style the pressure indicator according to its highest accepted stage: `none` uses `dim`, `warning` uses `warning`, and `urgent` uses `error`. Threshold eligibility or a pending/failed steering submission must not change either its text or color (R5). An urgent pressure color is not a failed task outcome.
 - Keep task titles in the theme's normal text color. Render time, completed-turn counts, and separators with secondary theme styling so they do not compete with activity/outcome and pressure emphasis.
@@ -139,15 +139,15 @@ Spec 0003 excludes new parent pressure telemetry from that feature's scope. This
 - The visual reference does not create a package/runtime/configuration dependency: delegate must render and perform its lifecycle normally whether or not `pi-open-tui` is installed or enabled. No import of its internal presentation components or requirement to load its settings is introduced.
 - Use a small ordinary-Unicode icon vocabulary without requiring Nerd Font/private-use glyphs. Icons are supplementary to truthful status text and follow the active Pi semantic theme, not a separate palette:
 
-| Icon / use | Theme role / meaning |
-| --- | --- |
-| `●` executing task indicator | `accent`; do not use it to claim observed thinking |
-| `◷` queued label/count | `muted`; queue residence is not execution |
-| `⚙` observed tool activity | `accent`; retain `toolcall · <tool name>` without arguments |
-| `✓` completed | `success`; keep the existing `completed` outcome text |
-| `!` incomplete | `warning`; keep `incomplete`, not a new failed outcome |
-| `×` failed | `error`; keep `failed` |
-| `Σ` delegated total | Secondary styling; keep the explicit delegated-total label |
+| Icon / use                   | Theme role / meaning                                        |
+| ---------------------------- | ----------------------------------------------------------- |
+| `●` executing task indicator | `accent`; do not use it to claim observed thinking          |
+| `◷` queued label/count       | `muted`; queue residence is not execution                   |
+| `⚙` observed tool activity   | `accent`; retain `toolcall · <tool name>` without arguments |
+| `✓` completed                | `success`; keep the existing `completed` outcome text       |
+| `!` incomplete               | `warning`; keep `incomplete`, not a new failed outcome      |
+| `×` failed                   | `error`; keep `failed`                                      |
+| `Σ` delegated total          | Secondary styling; keep the explicit delegated-total label  |
 
 - Existing initializing/finishing/cancelled labels keep their R8 roles; the preview does not require inventing icons or new outcome meanings for them. Header capacity numbers retain spec 0007's occupied-slot meaning even when decorated with `●`, including initialization/cleanup.
 - Keep pressure text/color independent of the task icon/outcome. It may remain on the summary or be grouped with that task's usage as illustrated; this is not permission to omit it. Metadata aligns with the start of activity content, including an optional activity icon, under the same narrow-width constraints.
@@ -198,66 +198,76 @@ The aggregate can include earlier tasks no longer shown. After the final display
 
 ### Necessary seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Invocation identity/title | Parent delegation entry → status display | Same child invocation, optional parent title, task text, startup ordering | Session-local non-reused numeric identity and title fallback for both modes (R1–R2) |
-| Task execution observations | Shared runner / child RPC events → status state | Actual task onset, completed-turn boundary, current observable thinking/tool activity for that child | Initialization-excluding elapsed time, correct completed counts, and current activity without content/argument exposure (R3–R4) |
-| Pressure acknowledgement | Existing task-local pressure submission / RPC response → status state | Stage and successful child steering acknowledgement, distinguished from reservation/failure | Highest accepted stage for that task, without claiming model consumption or changing pressure behavior (R5) |
-| Outcome/ownership | Existing runner and synchronous/background owners → display lifecycle | Four terminal outcomes and scope invalidation/teardown | Final row for 5 seconds, visual-only removal, and no stale cross-scope updates (R6) |
-| Terminal presentation | Correlated status state → Pi terminal UI | Current rows, available terminal width, and existing host widget spacing within the owning TUI session | Compact above-input rail display with non-duplicated gaps, horizontal insets, width bounds, contracted metadata, and no panel or panel-owned space when there are no rows (R1–R10; specs 0006/0007 supply configuration/usage meanings) |
-| Active theme | Pi theme configuration / host redraw → Agents presentation | Current semantic foreground roles and host theme switch/hot-reload redraws | Activity/outcome and acknowledged-pressure styling, normal titles, secondary metadata, and no stale colors on already-visible rows (R8) |
-| Usage retention / panel visibility | Runtime usage ledger and capacity observations → visual owner | Retained cumulative snapshots independent of current task rows; existing runtime lifetime | Aggregate shown with task rows, no empty panel from usage/capacity-only updates, and preserved consumption when later tasks make the panel reappear (R10; ADR 0006) |
+| Seam                               | Connects                                                              | Expects                                                                                                | Provides                                                                                                                                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invocation identity/title          | Parent delegation entry → status display                              | Same child invocation, optional parent title, task text, startup ordering                              | Session-local non-reused numeric identity and title fallback for both modes (R1–R2)                                                                                                                                                     |
+| Task execution observations        | Shared runner / child RPC events → status state                       | Actual task onset, completed-turn boundary, current observable thinking/tool activity for that child   | Initialization-excluding elapsed time, correct completed counts, and current activity without content/argument exposure (R3–R4)                                                                                                         |
+| Pressure acknowledgement           | Existing task-local pressure submission / RPC response → status state | Stage and successful child steering acknowledgement, distinguished from reservation/failure            | Highest accepted stage for that task, without claiming model consumption or changing pressure behavior (R5)                                                                                                                             |
+| Outcome/ownership                  | Existing runner and synchronous/background owners → display lifecycle | Four terminal outcomes and scope invalidation/teardown                                                 | Final row for 5 seconds, visual-only removal, and no stale cross-scope updates (R6)                                                                                                                                                     |
+| Terminal presentation              | Correlated status state → Pi terminal UI                              | Current rows, available terminal width, and existing host widget spacing within the owning TUI session | Compact above-input rail display with non-duplicated gaps, horizontal insets, width bounds, contracted metadata, and no panel or panel-owned space when there are no rows (R1–R10; specs 0006/0007 supply configuration/usage meanings) |
+| Active theme                       | Pi theme configuration / host redraw → Agents presentation            | Current semantic foreground roles and host theme switch/hot-reload redraws                             | Activity/outcome and acknowledged-pressure styling, normal titles, secondary metadata, and no stale colors on already-visible rows (R8)                                                                                                 |
+| Usage retention / panel visibility | Runtime usage ledger and capacity observations → visual owner         | Retained cumulative snapshots independent of current task rows; existing runtime lifetime              | Aggregate shown with task rows, no empty panel from usage/capacity-only updates, and preserved consumption when later tasks make the panel reappear (R10; ADR 0006)                                                                     |
 
 ## End-to-End Tests
 
 These are future acceptance scenarios, not executed tests or an implementation plan.
 
 ### T1 — Both modes, numeric identities, and title fallback (R1–R2)
+
 - **Given:** A Pi TUI session with a controlled synchronous child and background children; the parent supplies a title to one and omits it for another.
 - **When:** Children start and continue executing, and an earlier terminal row subsequently disappears before another child starts.
 - **Then:** The fixed list above input includes both modes but not the parent, uses increasing numbers without reuse or renumbering, uses the supplied title and shortened first-task-line fallback, and shows no role label. Existing background IDs still work for query/cancellation.
 
 ### T2 — Initialization, provider/tool waits, and completed turns (R3)
+
 - **Given:** Child initialization is held separately from task onset; after onset, one assistant response has multiple/parallel/nested tools, including a held tool.
 - **When:** Initialization completes, the actual task begins, provider/tool waits occur, and then all tools associated with the response finish.
 - **Then:** Initialization contributes neither time nor turns. Running/waiting time progresses after onset. The count stays unchanged while the response or its tools are incomplete and advances exactly once at completion. Labels include `0 turns`, `1 turn`, and `2 turns`, never a Chinese turn suffix.
 
 ### T3 — Observed activity replaces previous activity without exposing content (R4)
+
 - **Given:** A child emits observed thinking activity, then starts an identifiable tool; another child runs concurrently. A separate provider emits no thinking events.
 - **When:** Activity changes and tools finish or the child terminates.
 - **Then:** The relevant subordinate row updates to the observed current activity/tool name rather than appending a log, without tool arguments or thinking content. Other rows remain independent, obsolete activity is not left current, and the provider without thinking events is not falsely labelled thinking.
 
 ### T4 — Pressure eligibility versus accepted submission (R5)
+
 - **Given:** A child crosses warning while its steering response is held; then warning is accepted. Later urgent is submitted, tested separately with a held response, rejection/timeout, and success.
 - **When:** Those submission outcomes are published while the child remains in the same ownership scope.
 - **Then:** Eligibility/reservation/pending warning leaves `none`; warning acceptance changes it to `warning`. Pending or unsuccessful urgent leaves `warning`; accepted urgent changes it to `urgent` and does not regress. No display claims consumption/compliance or sends another reminder. A concurrent child retains its own independent state.
 
 ### T5 — Four terminal outcomes and visual-only expiry (R3, R6)
+
 - **Given:** Controlled children produce each of completed, incomplete, failed, and cancelled; one completed child has a retained queryable background result.
 - **When:** The final outcome becomes available and the 5-second retention interval elapses.
 - **Then:** Each row replaces running activity with its exact terminal outcome, freezes final duration/count, remains for the retention interval, and disappears afterward. The background result remains queryable until its existing scope is invalidated. Pressure alone does not determine the terminal status.
 
 ### T6 — Ownership invalidation and stale-update races (R6)
+
 - **Given:** Active or retained rows, pending pressure acknowledgements, activity updates, and retention timers in an originating session/runtime; running background work for a branch-navigation case.
 - **When:** Session replacement, reload, shutdown, or existing branch invalidation occurs, including a late event/acknowledgement/timer from the previous scope.
 - **Then:** Old rows and callbacks do not repopulate the replacement/destination display. Existing child cancellation, cleanup, and result-delivery isolation are preserved; the UI does not resurrect owned execution.
 
 ### T7 — Presentation stays minimal and execution remains compatible (R1–R6)
+
 - **Given:** A representative TUI session at normal and narrow terminal widths, plus existing RPC/non-TUI delegation paths.
 - **When:** Status is rendered and changes while delegation continues.
 - **Then:** TUI presentation retains numeric identity and contains only the contracted fields/activity/outcome and the configuration/usage additions separately authorized by specs 0006/0007, with no roles, arguments, result body, or activity history. RPC/non-TUI execution, synchronous result returns, and background query/delivery remain functional without requiring a terminal display.
 
 ### T8 — Spacing in the real host and after resize (R1–R2, R7)
+
 - **Given:** A Pi TUI session with existing content above the input, synchronous/background child rows, and a terminal width that accommodates the rows plus the agreed spacing.
 - **When:** The Agents area is shown and the terminal is resized between wider and narrow widths, including titles/tool names with wide and combining characters.
 - **Then:** At accommodating widths, heading and rows have 2-column left/right insets; the displayed area has 1 blank line above and below, counting host spacing without duplication. Narrow rendering may reduce horizontal spacing rather than sacrifice identity/status columns to fixed insets; existing narrow-width truncation constraints still apply. No line exceeds the host-supplied width and Pi's other UI areas are not relaid out.
 
 ### T9 — Status and acknowledged-pressure colors remain independent (R3–R6, R8)
+
 - **Given:** A Pi TUI session with a theme whose relevant semantic roles are distinguishable, and controlled children that expose the listed initialization, running, thinking, tool, finishing, and four terminal states. Warning/urgent steering acknowledgements can be held, rejected, and accepted independently of task outcomes.
 - **When:** Activity and outcomes change, and the pressure submission outcomes are published.
 - **Then:** Visible English labels and foreground roles match R8's mapping; titles use normal text color and time/turns/separators remain secondary. Pressure text/color advances only on successful acknowledgement. In particular, a completed child with accepted urgent pressure shows `completed` in `success` and pressure in `error` without being reclassified as failed. Retained outcomes freeze time/turns and disappear after the existing 5 seconds; metadata cannot inject styling or hidden lines.
 
 ### T10 — Existing rows follow theme changes (R6, R8)
+
 - **Given:** Running child rows and terminal rows still within their retention interval, with an active Pi theme and no new child task event during the theme change.
 - **When:** The user switches Pi's theme, tested with light/dark and custom palettes, or edits the active custom theme at a location Pi supports for hot reload.
 - **Then:** On the next host redraw, already-visible rows use the current semantic-role colors rather than cached previous colors, without creating a new delegation. Their text, identity, time/turn meaning, pressure acknowledgements, outcomes, and retention ownership remain unchanged; styling does not change the selected Pi theme or require separate extension configuration.

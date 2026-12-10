@@ -21,7 +21,7 @@
 
 - 本地开发需要 Git 和 Bun 1.4.1 或更高版本
 - 上游测试套件需要 Node.js 22.19 或更高版本
-- Pi 1.0 或更高版本；增强工具展示需要 Pi 1.1.0 的公开渲染 API，旧宿主保留原生工具展示并提示能力不可用
+- Pi 1.9.0 或更高版本；增强工具展示使用 Pi 的公开渲染 API
 - 支持 UTF-8 和彩色输出的终端
 - 使用完整图标集时需要 [Nerd Font](https://www.nerdfonts.com/font-downloads)（可选；内置可移植 Unicode 图标）
 
@@ -78,60 +78,68 @@ pi install /absolute/path/to/checkout/packages/pi-open-tui
 
 ```json
 {
-  "enabled": true,
-  "inlineFooter": false,
-  "unifiedFooter": true,
-  "extensionStatusItems": {},
-  "toolPresentation": true,
-  "settingsLanguage": "en",
-  "cursorStyle": "bar",
-  "editorBorderStyle": "minimal",
-  "messageLayout": "compact",
-  "userMessageLayout": "compact",
-  "toolMessageLayout": "compact",
-  "userBoxBorder": {
-    "enabled": false, "style": "bold", "colorMode": "theme",
-    "top": { "enabled": false }, "bottom": { "enabled": false },
-    "left": { "enabled": true }, "right": { "enabled": false }
-  },
-  "toolBoxBorder": {
-    "enabled": false, "style": "double", "colorMode": "status",
-    "top": { "enabled": true }, "bottom": { "enabled": false },
-    "left": { "enabled": true }, "right": { "enabled": false }
-  },
-  "workline": {
-    "marquee": true,
-    "attachToBorder": false
-  },
-  "icons": {
-    "mode": "auto"
-  },
-  "footerSegments": {
-    "cwd": true,
-    "hostname": false,
-    "sessionName": false,
-    "gitBranch": true,
-    "gitStatus": true,
-    "gitCommit": false,
-    "runtime": true,
-    "context": true,
-    "tokens": true,
-    "cost": true,
-    "extensionStatuses": true,
-    "capitalizeProviderName": true
-  },
-  "telemetry": {
-    "enabled": true,
-    "tps": true,
-    "ttft": true,
-    "duration": true,
-    "tokens": true,
-    "stalls": true,
-    "cost": true
-  },
-  "thinkingPeek": {
-    "lines": 1
-  }
+	"enabled": true,
+	"inlineFooter": false,
+	"unifiedFooter": true,
+	"extensionStatusItems": {},
+	"toolPresentation": true,
+	"settingsLanguage": "en",
+	"cursorStyle": "bar",
+	"editorBorderStyle": "minimal",
+	"messageLayout": "compact",
+	"userMessageLayout": "compact",
+	"toolMessageLayout": "compact",
+	"userBoxBorder": {
+		"enabled": false,
+		"style": "bold",
+		"colorMode": "theme",
+		"top": { "enabled": false },
+		"bottom": { "enabled": false },
+		"left": { "enabled": true },
+		"right": { "enabled": false }
+	},
+	"toolBoxBorder": {
+		"enabled": false,
+		"style": "double",
+		"colorMode": "status",
+		"top": { "enabled": true },
+		"bottom": { "enabled": false },
+		"left": { "enabled": true },
+		"right": { "enabled": false }
+	},
+	"workline": {
+		"marquee": true,
+		"attachToBorder": false
+	},
+	"icons": {
+		"mode": "auto"
+	},
+	"footerSegments": {
+		"cwd": true,
+		"hostname": false,
+		"sessionName": false,
+		"gitBranch": true,
+		"gitStatus": true,
+		"gitCommit": false,
+		"runtime": true,
+		"context": true,
+		"tokens": true,
+		"cost": true,
+		"extensionStatuses": true,
+		"capitalizeProviderName": true
+	},
+	"telemetry": {
+		"enabled": true,
+		"tps": true,
+		"ttft": true,
+		"duration": true,
+		"tokens": true,
+		"stalls": true,
+		"cost": true
+	},
+	"thinkingPeek": {
+		"lines": 1
+	}
 }
 ```
 
@@ -139,28 +147,28 @@ pi install /absolute/path/to/checkout/packages/pi-open-tui
 
 主要选项：
 
-| 选项 | 可选值 | 说明 |
-| --- | --- | --- |
-| `settingsLanguage` | `en`、`zh` | 切换 `/open-tui` 设置界面的语言 |
-| `inlineFooter` | `true`、`false` | 将两条主要 Footer 信息行移入编辑器上下边框以节省垂直空间，默认关闭；统一模式将扩展状态也放入边框，旧模式仍保留独立状态行 |
-| `unifiedFooter` | 布尔开关 | 常规 → 统一双行底栏；新安装为 `true`，缺少此字段的已有文件为 `false` |
-| `extensionStatusItems` | 按 key 保存的偏好对象 | 扩展状态 → 每项 `visible`、`row: 1 或 2`、有限数字 `priority`；默认为 `true/2/0` |
-| `toolPresentation` | `true`、`false` | 工具卡片 → 增强展示，默认开启；关闭后使用原生工具内容，压缩展示与边框样式独立设置 |
-| `cursorStyle` | `block`、`bar`、`underline` | `bar` 和 `underline` 需要终端支持光标形状转义序列 |
-| `editorBorderStyle` | `surround`、`minimal` | 外观 → 编辑器边框；新安装默认「简洁」，已有配置保留原有效果。「简洁」仅保留上下横线，文字左右留白不变。切换即时生效并保存，仍支持工作状态和内联底栏 |
-| `userMessageLayout` | `normal`、`compact` | 兼容旧配置的 User 布局状态；用户 / Skill → 启用合并控制布局和边框，关闭恢复原生消息／Skill，开启应用该组保存的样式；新安装默认 `compact` |
-| `toolMessageLayout` | `normal`、`compact` | 工具卡片 → 压缩展示：关闭／开启；控制紧凑外壳，并在增强模式下隐藏成功预览；新安装默认 `compact` |
-| `messageLayout` | `normal`、`compact` | 独立字段缺失时使用的旧版回退值，不再提供共享 UI 开关 |
-| `userBoxBorder` | 总开关、样式、主题／固定颜色、四边开关与符号 | User 侧保存的样式选项；统一「启用」开关同时控制此边框状态。默认保存的边框标志为关闭，但紧凑竖线展示仍处于启用状态 |
-| `workline.marquee` | 布尔开关 | 外观 → Workline 跑马灯；默认开启。工作文字上有高亮扫光，不横向滚动文字。关闭后状态和耗时仍更新，Pi 原生旋转指示器不受影响 |
-| `workline.attachToBorder` | 布尔开关 | 外观 → Workline 贴合边框；新安装默认关闭。关闭后在编辑器上方独占一行，可见 Workline 上下各留一行空白，绝不移入 footer |
-| `icons.mode` | `auto`、`nerd`、`unicode`、`ascii` | 控制底栏、Workline、工具展示和遥测通知使用的图标 |
-| `footerSegments` | 布尔开关 | 分别控制底栏中的各项数据 |
-| `footerSegments.capitalizeProviderName` | 布尔开关 | 将底栏中提供商名称的首字母大写；设为 `false` 时保留原始大小写 |
-| `telemetry` | 布尔开关 | 控制遥测总开关和各项指标 |
-| `thinkingPeek.lines` | 兼容存储：`0`、`1`、`2` | 关闭（`0`）／开启（`1` 或 `2`）；标题树最多保留最新 4 个标题 |
-| `replyStatusCapsules` | `{ enabled: false, icons: "text" }` | 回复正文状态胶囊；图标可选 `text`、`nerd`、`none` |
-| `toolBoxBorder` | 总开关、样式、状态／固定颜色、四边开关与符号 | 工具卡片边框；默认关闭。保存的默认线型为 `double`，配色为 `status`，上／左开、下／右关；固定颜色使用 `muted`、`accent` 等主题标记 |
+| 选项                                    | 可选值                                       | 说明                                                                                                                                                |
+| --------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `settingsLanguage`                      | `en`、`zh`                                   | 切换 `/open-tui` 设置界面的语言                                                                                                                     |
+| `inlineFooter`                          | `true`、`false`                              | 将两条主要 Footer 信息行移入编辑器上下边框以节省垂直空间，默认关闭；统一模式将扩展状态也放入边框，旧模式仍保留独立状态行                            |
+| `unifiedFooter`                         | 布尔开关                                     | 常规 → 统一双行底栏；新安装为 `true`，缺少此字段的已有文件为 `false`                                                                                |
+| `extensionStatusItems`                  | 按 key 保存的偏好对象                        | 扩展状态 → 每项 `visible`、`row: 1 或 2`、有限数字 `priority`；默认为 `true/2/0`                                                                    |
+| `toolPresentation`                      | `true`、`false`                              | 工具卡片 → 增强展示，默认开启；关闭后使用原生工具内容，压缩展示与边框样式独立设置                                                                   |
+| `cursorStyle`                           | `block`、`bar`、`underline`                  | `bar` 和 `underline` 需要终端支持光标形状转义序列                                                                                                   |
+| `editorBorderStyle`                     | `surround`、`minimal`                        | 外观 → 编辑器边框；新安装默认「简洁」，已有配置保留原有效果。「简洁」仅保留上下横线，文字左右留白不变。切换即时生效并保存，仍支持工作状态和内联底栏 |
+| `userMessageLayout`                     | `normal`、`compact`                          | 兼容旧配置的 User 布局状态；用户 / Skill → 启用合并控制布局和边框，关闭恢复原生消息／Skill，开启应用该组保存的样式；新安装默认 `compact`            |
+| `toolMessageLayout`                     | `normal`、`compact`                          | 工具卡片 → 压缩展示：关闭／开启；控制紧凑外壳，并在增强模式下隐藏成功预览；新安装默认 `compact`                                                     |
+| `messageLayout`                         | `normal`、`compact`                          | 独立字段缺失时使用的旧版回退值，不再提供共享 UI 开关                                                                                                |
+| `userBoxBorder`                         | 总开关、样式、主题／固定颜色、四边开关与符号 | User 侧保存的样式选项；统一「启用」开关同时控制此边框状态。默认保存的边框标志为关闭，但紧凑竖线展示仍处于启用状态                                   |
+| `workline.marquee`                      | 布尔开关                                     | 外观 → Workline 跑马灯；默认开启。工作文字上有高亮扫光，不横向滚动文字。关闭后状态和耗时仍更新，Pi 原生旋转指示器不受影响                           |
+| `workline.attachToBorder`               | 布尔开关                                     | 外观 → Workline 贴合边框；新安装默认关闭。关闭后在编辑器上方独占一行，可见 Workline 上下各留一行空白，绝不移入 footer                               |
+| `icons.mode`                            | `auto`、`nerd`、`unicode`、`ascii`           | 控制底栏、Workline、工具展示和遥测通知使用的图标                                                                                                    |
+| `footerSegments`                        | 布尔开关                                     | 分别控制底栏中的各项数据                                                                                                                            |
+| `footerSegments.capitalizeProviderName` | 布尔开关                                     | 将底栏中提供商名称的首字母大写；设为 `false` 时保留原始大小写                                                                                       |
+| `telemetry`                             | 布尔开关                                     | 控制遥测总开关和各项指标                                                                                                                            |
+| `thinkingPeek.lines`                    | 兼容存储：`0`、`1`、`2`                      | 关闭（`0`）／开启（`1` 或 `2`）；标题树最多保留最新 4 个标题                                                                                        |
+| `replyStatusCapsules`                   | `{ enabled: false, icons: "text" }`          | 回复正文状态胶囊；图标可选 `text`、`nerd`、`none`                                                                                                   |
+| `toolBoxBorder`                         | 总开关、样式、状态／固定颜色、四边开关与符号 | 工具卡片边框；默认关闭。保存的默认线型为 `double`，配色为 `status`，上／左开、下／右关；固定颜色使用 `muted`、`accent` 等主题标记                   |
 
 **工具卡片**前三项依次是**增强展示**、**压缩展示**、**边框样式**：前两项为独立开关，第三项循环选择关闭／单线／粗线／双线／虚线／自定义；样式关闭时隐藏后续边框配置，但不删除保存的选项。**用户 / Skill**只保留一个**启用**开关，合并控制布局与边框：关闭恢复原生 User／Skill 展示并隐藏其余设置，开启显示该组保存的样式、颜色与四边设置。旧版紧凑竖线视为启用，打开设置不会改写配置；明确编辑 User 样式时应用该组边框。两组仍支持独立四边与符号，固定颜色输入只在固定模式下出现；保存的配色也可影响紧凑竖线，旧配置的休眠 Tool 配色在明确编辑工具展示前保持不变。符号／颜色输入用 Enter 保存、Esc 取消，留空恢复回退值；符号须占一个显示列，右边框仍默认关闭。
 
@@ -170,7 +178,7 @@ pi install /absolute/path/to/checkout/packages/pi-open-tui
 
 顶部数据会先精简再截断：目录优先级为 0，主机名为 1，会话名为 2，Git 为 3，runtime／context 为 4（数值越高越晚舍弃；同优先级先舍弃靠前项）。内联边框的左右信息组分别适配宽度；底部统计信息比模型名称更晚舍弃。
 
-普通与内联布局中，Footer 自身的左侧信息项使用 ` · ` 分隔，右侧使用 ` | ` 分隔；扩展发布的状态文本内部原有分隔符保持不变。
+普通与内联布局中，Footer 自身的左侧信息项使用 `·` 分隔，右侧使用 `|` 分隔；扩展发布的状态文本内部原有分隔符保持不变。
 
 Git 支持尚无提交的分支、同时领先／落后的计数、stash 和 detached HEAD。会话启动、分支变更、工具完成、完整运行结束以及设置变更都会触发快照刷新。读取串行执行，待处理请求合并，仅发布最新请求的结果；过期结果和旧会话结果不会覆盖新状态。这不是通用文件监听器：在 Pi 外部修改文件后，会在下一次刷新触发时更新。
 
@@ -178,12 +186,12 @@ Runtime 检查当前工作目录中的标记，包括 `.csproj`、`.fsproj`、`.
 
 唯一的 **Workline** 将 Pi 的编辑器工作信息与本次运行耗时合并显示。一次运行以 `agent_settled` 为结束边界，而不是每次底层 `agent_end`；重试、压缩及排队续跑保持连续计时，不提前发布结果。最终状态和耗时保留到下一次运行、会话切换／重载或成功的树导航。
 
-| 结果 | 文字 | Unicode／ASCII 图标 | 颜色 |
-| --- | --- | --- | --- |
-| 观察到正常完成 | `done` | `✓`／`+` | 成功色 |
-| 观察到中断 | `interrupted` | `■`／`!` | 警告色 |
-| 观察到失败 | `failed` | `✗`／`x` | 错误色 |
-| 结果证据不足 | `ended` | `•`／`-` | 中性色 |
+| 结果           | 文字          | Unicode／ASCII 图标 | 颜色   |
+| -------------- | ------------- | ------------------- | ------ |
+| 观察到正常完成 | `done`        | `✓`／`+`            | 成功色 |
+| 观察到中断     | `interrupted` | `■`／`!`            | 警告色 |
+| 观察到失败     | `failed`      | `✗`／`x`            | 错误色 |
+| 结果证据不足   | `ended`       | `•`／`-`            | 中性色 |
 
 Nerd Font 模式同样使用四种不同图标。`done` 只表示宿主正常完成，不保证用户任务已经达成；工具调用报错本身不代表整个运行失败。尚未恢复的长度截断，以及缺少决定性证据的恢复阶段取消，会显示中性的 `ended`。Pi 1.1.0 的公开 `agent_settled.aborted` 标志还能将重试阶段或底层循环结束后 before-settle 阶段的取消识别为 `interrupted`；不提供此标志的旧宿主仍受先前生命周期证据局限。这不是对所有最终结束原因的完整诊断。
 
@@ -209,11 +217,11 @@ Nerd Font 模式同样使用四种不同图标。`done` 只表示宿主正常完
 
 同时开启**工具卡片 → 增强展示**与**压缩展示**时，已完成的成功输出／diff／第三方结果预览隐藏到展开后；工具结果警告、截断／数量限制提示及完整输出路径也随详情折叠，展开后仍可查看，包括仅通过元数据提供的提示。摘要、展开提示和 codemode 活动／错误继续显示，真实失败预览及全局能力告警不隐藏。即使开启装饰边框，压缩也只由 `toolMessageLayout` 控制。关闭增强展示恢复原生工具内容，再关闭压缩展示和边框样式即可恢复原外壳；总启用开关关闭增强。
 
-两组都可开启卡片边框，覆盖该组的竖线／原生外壳，并配置四边、线型、字符和颜色。Tool 框包围调用与结果这一整体；User 框保留原生 Markdown／转换器及终端消息标记，Skill 框组合真实原生控件，不将交互压平成文本。Tool 使用公开渲染 API；User／Skill 保持可恢复的实例级适配，在关闭模式、禁用或清理时恢复原生渲染，不兼容宿主告警并回退。兼容测试基于 Pi 1.1.0，不代表未来宿主或实际终端字体已验证，见[布局实测清单](docs/development.md#compact-message-layout-verification)。
+两组都可开启卡片边框，覆盖该组的竖线／原生外壳，并配置四边、线型、字符和颜色。Tool 框包围调用与结果这一整体；User 框保留原生 Markdown／转换器及终端消息标记，Skill 框组合真实原生控件，不将交互压平成文本。Tool 使用公开渲染 API；User／Skill 保持可恢复的实例级适配，在关闭模式、禁用或清理时恢复原生渲染，不兼容宿主告警并回退。兼容测试基于 Pi 1.9.0，不代表未来宿主或实际终端字体已验证，见[布局实测清单](docs/development.md#compact-message-layout-verification)。
 
 ## 工具展示
 
-Pi 1.1.0 上，所有工具调用都获得统一的状态／名称／参数摘要、少量真实输出／错误预览（开启工具压缩展示时隐藏成功输出），以及可测得的耗时：覆盖原生工具、编辑／搜索扩展、delegate、computer-use、MCP 和其他扩展。新工具不需要加入样式白名单或编写专用 renderer。已验证的原生工具契约额外提供目标／命令摘要和编辑 diff 预览；未知 schema 使用有界通用参数摘要，不因名称熟悉就猜测语义。状态依据宿主错误证据，不搜索输出中的 “error” 等词；缺少计时的历史调用不会获得虚构耗时。使用卡片提示的 Pi 原生工具展开快捷键查看可用参数和结果；图片及其显示／隐藏控制、宿主截断提示和完整输出文件路径仍可访问。
+Pi 1.9.0 上，所有工具调用都获得统一的状态／名称／参数摘要、少量真实输出／错误预览（开启工具压缩展示时隐藏成功输出），以及可测得的耗时：覆盖原生工具、编辑／搜索扩展、delegate、computer-use、MCP 和其他扩展。新工具不需要加入样式白名单或编写专用 renderer。已验证的原生工具契约额外提供目标／命令摘要和编辑 diff 预览；未知 schema 使用有界通用参数摘要，不因名称熟悉就猜测语义。状态依据宿主错误证据，不搜索输出中的 “error” 等词；缺少计时的历史调用不会获得虚构耗时。使用卡片提示的 Pi 原生工具展开快捷键查看可用参数和结果；图片及其显示／隐藏控制、宿主截断提示和完整输出文件路径仍可访问。
 
 第三方专用调用／结果组件与统一摘要组合展示，保留它们自己的紧凑视图、控件、图片、交互和重要元数据。组合时保留真实组件，不把它们压成纯文本或按通用预览预算静默裁切；因此在工具关闭压缩展示时，其原生紧凑内容可能占用额外空间。工具压缩展示会把成功结果组件隐藏到展开后，其控件和详情仍可在展开时使用。展开还会展示完整可用的通用参数和返回文本，避免专用 renderer 只显示元数据时，通用预览的剩余内容无法访问。
 
@@ -229,7 +237,7 @@ Codemode 保持为一张父卡片，所有已观察到的子工具名称（包�
 
 Open TUI 会安装可恢复、仅作用于当前实例的运行时兼容适配层：对渲染期间的光标可见性指令去重，并在普通模式下等最终光标归位后才结束同步输出。不修改 Pi 源码或安装文件，也不全局拦截 stdout。禁用／重载扩展时恢复方法适配及安装前捕获的真实光标偏好；宿主接口不可用时告警并保留原生输出，不宣称能够防止闪烁。
 
-记录输出的集成测试现覆盖固定开发版本 Pi TUI 1.1.0（先前证据覆盖 1.0.0 和当时检查的已安装版本 1.0.4）。适配依赖非公开渲染方法，因此未来宿主版本需要验证。实际视觉效果取决于终端／tmux 的同步输出支持；真实终端频闪和中文输入法定位仍需交互验证，见[光标实测清单](docs/development.md#cursor-output-verification)。
+记录输出的集成测试现覆盖固定开发版本 Pi TUI 1.9.0（先前证据覆盖 1.0.0 和当时检查的已安装版本 1.0.4）。适配依赖非公开渲染方法，因此未来宿主版本需要验证。实际视觉效果取决于终端／tmux 的同步输出支持；真实终端频闪和中文输入法定位仍需交互验证，见[光标实测清单](docs/development.md#cursor-output-verification)。
 
 ## 单轮遥测
 

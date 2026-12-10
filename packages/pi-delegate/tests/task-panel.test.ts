@@ -638,6 +638,9 @@ test.serial(
 			editor,
 			editorContainer: new Container(),
 			keybindings: {},
+			// Pi 1.9 tracks extension overlays on InteractiveMode; the real adapter path needs them.
+			extensionOverlays: new Map(),
+			nextBlockingOverlayId: 0,
 		};
 		let handler!: Parameters<ExtensionAPI["registerCommand"]>[1]["handler"];
 		const records = new TaskRecords();

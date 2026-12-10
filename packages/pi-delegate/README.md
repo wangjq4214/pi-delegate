@@ -20,7 +20,7 @@ pi-delegate is a TypeScript extension for Pi. It launches one-off subagents over
 
 - Git and Bun 1.4.1 or later for local setup.
 - Node.js 22.19 or later. When Pi runs under Bun, `node` must be available on `PATH` for child processes.
-- A compatible Pi host. This extension is validated with `@earendil-works/pi-coding-agent@1.1.0`; other host versions are not currently verified.
+- A compatible Pi host. This extension is validated with `@earendil-works/pi-coding-agent@1.9.0`; other host versions are not currently verified.
 
 ## Installation
 
@@ -70,8 +70,8 @@ The parent agent can call `delegate` with a task and the context it needs:
 
 ```json
 {
-  "task": "Review error handling in src/ and report findings with file paths",
-  "context": "Analyze only; do not modify files"
+	"task": "Review error handling in src/ and report findings with file paths",
+	"context": "Analyze only; do not modify files"
 }
 ```
 
@@ -79,22 +79,22 @@ By default, the call waits for the child's final outcome. To continue working wh
 
 ```json
 {
-  "task": "Analyze test coverage and report gaps",
-  "context": "Analyze only; do not modify files",
-  "background": true
+	"task": "Analyze test coverage and report gaps",
+	"context": "Analyze only; do not modify files",
+	"background": true
 }
 ```
 
 Background outcomes do not send automatic completion messages or wake the parent. Use `delegate_list` to discover tasks and `delegate_status` to retrieve results on demand.
 
-| Tool | Purpose |
-| --- | --- |
-| `delegate` | Start a fresh synchronous or background subagent. |
-| `delegate_list` | Discover bounded task summaries in the current session/branch. |
-| `delegate_wait` | Wait for selected tasks; return statuses only, not reports. |
-| `delegate_status` | Inspect a synchronous or background task by exact `taskId`. |
-| `delegate_cancel` | Cancel a background task and wait for resource cleanup. |
-| `delegate_steer` | Submit plain-text instructions to an active background task by `taskId`. |
+| Tool              | Purpose                                                                  |
+| ----------------- | ------------------------------------------------------------------------ |
+| `delegate`        | Start a fresh synchronous or background subagent.                        |
+| `delegate_list`   | Discover bounded task summaries in the current session/branch.           |
+| `delegate_wait`   | Wait for selected tasks; return statuses only, not reports.              |
+| `delegate_status` | Inspect a synchronous or background task by exact `taskId`.              |
+| `delegate_cancel` | Cancel a background task and wait for resource cleanup.                  |
+| `delegate_steer`  | Submit plain-text instructions to an active background task by `taskId`. |
 
 To wait instead of polling, call `delegate_wait` with `{ "taskIds": ["<exact taskId>"] }`. It defaults to any task ending and 30 seconds; optionally select `condition: "all"` and a positive `timeoutSeconds` up to 120. Completion, failure, cancellation and incomplete outcomes all count as ending. The response contains only statuses; retrieve reports separately with `delegate_status`. Timeout or cancelling a wait does not cancel background work. See [explicit waiting](docs/usage.md#explicit-waiting).
 
@@ -103,7 +103,10 @@ In TUI mode, `/delegates` opens one floating list → details → confirmation/i
 Optional execution limits work in either mode:
 
 ```json
-{ "task": "Analyze the core risks and report unfinished work honestly", "budget": { "maxSeconds": 120, "maxTurns": 8 } }
+{
+	"task": "Analyze the core risks and report unfinished work honestly",
+	"budget": { "maxSeconds": 120, "maxTurns": 8 }
+}
 ```
 
 Each omitted dimension is unlimited; no default hard budget is added. Seconds must be positive/finite and turns positive integers (zero is invalid). The child receives the limits before working. Time excludes queue/init but includes provider/tool waits; turns are completed assistant responses with associated tools. Either observed threshold cancels without extra reporting generation. Results distinguish budget cancellation and retain available partial text/usage; effects are not rolled back and process shutdown is not instantaneous. See [execution budgets](docs/usage.md#optional-execution-budget).

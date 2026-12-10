@@ -8,12 +8,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Type } from "@earendil-works/pi-ai";
 import {
 	createSyntheticSourceInfo,
 	type ExtensionAPI,
 	type ToolInfo,
 } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import { registerChild } from "../src/child.ts";
 import {
 	INIT_COMMAND,

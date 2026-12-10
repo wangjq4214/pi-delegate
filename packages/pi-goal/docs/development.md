@@ -4,7 +4,7 @@
 
 ## Local setup
 
-Use Git, the workspace's Bun 1.4.1 toolchain, and Node.js 22.19 or later (`node` must be on `PATH` for host tests and delegated children). Goal and delegate pin Pi 1.1.0 as a development dependency. Their wildcard host peer dependencies do not establish compatibility with other Pi versions.
+Use Git, the workspace's Bun 1.4.1 toolchain, and Node.js 22.19 or later (`node` must be on `PATH` for host tests and delegated children). Goal and delegate pin Pi 1.9.0 as a development dependency. Their host peer dependencies require Pi 1.9.0 or later; untested future hosts are not claimed.
 
 The workspace root is two levels above this package. Shared tooling, Git hooks and `bun.lock` live there; goal retains its own Pi manifest. See the [workspace overview](../../../README.md) and [delegate development guide](../../pi-delegate/docs/development.md).
 
@@ -61,18 +61,18 @@ Goal has no public programmatic API or exported library subpath. Its source expo
 
 Run these from the repository root. These are contributor commands, not a claim that they have been run for a documentation change.
 
-| Command | Purpose |
-| --- | --- |
-| `bun run build` | Build all workspace packages sequentially. |
-| `bun run --filter @wangjq4214/pi-goal build` | Build goal after delegate's API has been built. |
-| `bun run --filter @wangjq4214/pi-goal typecheck` | Type-check goal source and tests. |
-| `bun run --filter @wangjq4214/pi-goal test` | Run goal tests from its package directory; build prerequisites first. |
-| `bun run check` | Non-writing repository Biome checks; warnings fail. |
-| `bun run check:fix .` | Apply safe Biome fixes and organize imports. |
-| `bun run format` | Apply repository formatting. |
-| `bun run typecheck` | Type-check repository tests and all workspace packages. |
-| `bun run test` | Run repository tests and each package's test script. |
-| `bun run hooks:install` | Install or update the shared Lefthook hooks. |
+| Command                                          | Purpose                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| `bun run build`                                  | Build all workspace packages sequentially.                            |
+| `bun run --filter @wangjq4214/pi-goal build`     | Build goal after delegate's API has been built.                       |
+| `bun run --filter @wangjq4214/pi-goal typecheck` | Type-check goal source and tests.                                     |
+| `bun run --filter @wangjq4214/pi-goal test`      | Run goal tests from its package directory; build prerequisites first. |
+| `bun run check`                                  | Non-writing repository Biome checks; warnings fail.                   |
+| `bun run check:fix .`                            | Apply safe Biome fixes and organize imports.                          |
+| `bun run format`                                 | Apply repository formatting.                                          |
+| `bun run typecheck`                              | Type-check repository tests and all workspace packages.               |
+| `bun run test`                                   | Run repository tests and each package's test script.                  |
+| `bun run hooks:install`                          | Install or update the shared Lefthook hooks.                          |
 
 Goal has no package-local `check`, `check:fix` or `format` script; use the root scripts. `check:fix` accepts individual paths and does not use `--unsafe`. Bare `bun test` belongs inside `packages/pi-goal`; use the root `test` script for workspace-wide verification.
 
@@ -94,19 +94,19 @@ Run from an ordinary parent environment, not a delegated child shell with inheri
 
 All paths below are relative to `packages/pi-goal/`:
 
-| File | Main coverage |
-| --- | --- |
-| `tests/creation.test.ts` | Session-local draft lifecycle, explicit allowance, immutable proposals, runtime approval, invalidation and single-use consumption. |
+| File                             | Main coverage                                                                                                                                                                                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/creation.test.ts`         | Session-local draft lifecycle, explicit allowance, immutable proposals, runtime approval, invalidation and single-use consumption.                                                                                                                             |
 | `tests/creation.adapter.test.ts` | Extension adapter confirmation, unavailable/failed UI, late callbacks, abort/cwd/lifecycle races, durable activation and initial coordinator admission/accounting; read-only human inspection, structured-result compatibility and storage/error presentation. |
-| `tests/creation.host.test.ts` | Actual pinned-host source/built confirmation flows, Cancel/dismissal, changed drafts, pause/abort, and mixed-tool/codemode initial accounting. |
-| `tests/controller.test.ts` | Shared finite allowance, work versus acceptance, independent review, artifact changes, cancellation, recovery/reinspection and persistence races. |
-| `tests/store.test.ts` | Journal validation, checkpoints, exclusive leases, process-exit recovery, corruption/torn writes, permissions, collisions and storage failures without project-local fallback. |
-| `tests/host.integration.test.ts` | Source/built co-loading in both orders, real worker/reviewer execution through the shared public delegate runtime, bounded continuation, global roots and fail-closed integration/storage cases. |
-| `tests/host.lifecycle.test.ts` | Owned-child cancellation without cancelling unrelated background work, navigation, shutdown/restart and revocation of pending native boundary continuation. |
-| `tests/presentation.test.ts` | Human summaries/details, acceptance/allowance/saved-live semantics, terminal-text safety, and real pinned-host notification wrapping/theme invalidation without manual TUI acceptance. |
-| `tests/inspection.host.test.ts` | Actual source/built RPC list/status output without delegate, exact saved lookup, mixed damaged/valid records and no model dispatch or journal mutation. |
+| `tests/creation.host.test.ts`    | Actual pinned-host source/built confirmation flows, Cancel/dismissal, changed drafts, pause/abort, and mixed-tool/codemode initial accounting.                                                                                                                 |
+| `tests/controller.test.ts`       | Shared finite allowance, work versus acceptance, independent review, artifact changes, cancellation, recovery/reinspection and persistence races.                                                                                                              |
+| `tests/store.test.ts`            | Journal validation, checkpoints, exclusive leases, process-exit recovery, corruption/torn writes, permissions, collisions and storage failures without project-local fallback.                                                                                 |
+| `tests/host.integration.test.ts` | Source/built co-loading in both orders, real worker/reviewer execution through the shared public delegate runtime, bounded continuation, global roots and fail-closed integration/storage cases.                                                               |
+| `tests/host.lifecycle.test.ts`   | Owned-child cancellation without cancelling unrelated background work, navigation, shutdown/restart and revocation of pending native boundary continuation.                                                                                                    |
+| `tests/presentation.test.ts`     | Human summaries/details, acceptance/allowance/saved-live semantics, terminal-text safety, and real pinned-host notification wrapping/theme invalidation without manual TUI acceptance.                                                                         |
+| `tests/inspection.host.test.ts`  | Actual source/built RPC list/status output without delegate, exact saved lookup, mixed damaged/valid records and no model dispatch or journal mutation.                                                                                                        |
 
-`tests/fixtures/host.ts` launches Pi 1.1.0 in RPC mode with isolated temporary home/agent/session roots, explicit extension lists and real fresh child processes. Built-mode cases require existing build output and fail if entries are missing; tests do not build it for you.
+`tests/fixtures/host.ts` launches Pi 1.9.0 in RPC mode with isolated temporary home/agent/session roots, explicit extension lists and real fresh child processes. Built-mode cases require existing build output and fail if entries are missing; tests do not build it for you.
 
 `tests/fixtures/host-provider.ts` supplies deterministic local model events without HTTP transport or paid-provider credentials. `host-api.ts` defines the shared API probe; `host-api-source.ts` and `host-api-built.ts` bind it to delegate's source and package `/api` entries. These are fixture extensions, not standalone test files. They exercise integration and child tool exclusion without using the user's goal store.
 

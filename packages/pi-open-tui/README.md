@@ -17,7 +17,7 @@ A polished terminal interface for the [Pi](https://pi.dev) coding agent. It brin
 
 ## Requirements
 
-- Pi 1.0 or later; compact tool presentation needs Pi 1.1.0's public renderer API. Older hosts retain native tools with a capability notice
+- Pi 1.9.0 or later; compact tool presentation uses Pi's public renderer API
 - A terminal with UTF-8 and color support
 - A [Nerd Font](https://www.nerdfonts.com/font-downloads) for the full icon set (optional; portable Unicode icons are built in)
 
@@ -76,60 +76,68 @@ Run `/open-tui` to open **General**, **Appearance**, **Footer**, **Telemetry**, 
 
 ```json
 {
-  "enabled": true,
-  "inlineFooter": false,
-  "unifiedFooter": true,
-  "extensionStatusItems": {},
-  "toolPresentation": true,
-  "settingsLanguage": "en",
-  "cursorStyle": "bar",
-  "editorBorderStyle": "minimal",
-  "messageLayout": "compact",
-  "userMessageLayout": "compact",
-  "toolMessageLayout": "compact",
-  "userBoxBorder": {
-    "enabled": false, "style": "bold", "colorMode": "theme",
-    "top": { "enabled": false }, "bottom": { "enabled": false },
-    "left": { "enabled": true }, "right": { "enabled": false }
-  },
-  "toolBoxBorder": {
-    "enabled": false, "style": "double", "colorMode": "status",
-    "top": { "enabled": true }, "bottom": { "enabled": false },
-    "left": { "enabled": true }, "right": { "enabled": false }
-  },
-  "workline": {
-    "marquee": true,
-    "attachToBorder": false
-  },
-  "icons": {
-    "mode": "auto"
-  },
-  "footerSegments": {
-    "cwd": true,
-    "hostname": false,
-    "sessionName": false,
-    "gitBranch": true,
-    "gitStatus": true,
-    "gitCommit": false,
-    "runtime": true,
-    "context": true,
-    "tokens": true,
-    "cost": true,
-    "extensionStatuses": true,
-    "capitalizeProviderName": true
-  },
-  "telemetry": {
-    "enabled": true,
-    "tps": true,
-    "ttft": true,
-    "duration": true,
-    "tokens": true,
-    "stalls": true,
-    "cost": true
-  },
-  "thinkingPeek": {
-    "lines": 1
-  }
+	"enabled": true,
+	"inlineFooter": false,
+	"unifiedFooter": true,
+	"extensionStatusItems": {},
+	"toolPresentation": true,
+	"settingsLanguage": "en",
+	"cursorStyle": "bar",
+	"editorBorderStyle": "minimal",
+	"messageLayout": "compact",
+	"userMessageLayout": "compact",
+	"toolMessageLayout": "compact",
+	"userBoxBorder": {
+		"enabled": false,
+		"style": "bold",
+		"colorMode": "theme",
+		"top": { "enabled": false },
+		"bottom": { "enabled": false },
+		"left": { "enabled": true },
+		"right": { "enabled": false }
+	},
+	"toolBoxBorder": {
+		"enabled": false,
+		"style": "double",
+		"colorMode": "status",
+		"top": { "enabled": true },
+		"bottom": { "enabled": false },
+		"left": { "enabled": true },
+		"right": { "enabled": false }
+	},
+	"workline": {
+		"marquee": true,
+		"attachToBorder": false
+	},
+	"icons": {
+		"mode": "auto"
+	},
+	"footerSegments": {
+		"cwd": true,
+		"hostname": false,
+		"sessionName": false,
+		"gitBranch": true,
+		"gitStatus": true,
+		"gitCommit": false,
+		"runtime": true,
+		"context": true,
+		"tokens": true,
+		"cost": true,
+		"extensionStatuses": true,
+		"capitalizeProviderName": true
+	},
+	"telemetry": {
+		"enabled": true,
+		"tps": true,
+		"ttft": true,
+		"duration": true,
+		"tokens": true,
+		"stalls": true,
+		"cost": true
+	},
+	"thinkingPeek": {
+		"lines": 1
+	}
 }
 ```
 
@@ -137,28 +145,28 @@ Upgrades/startup/reload do not rewrite an existing file or replace its effective
 
 Key options:
 
-| Option | Values | Notes |
-| --- | --- | --- |
-| `settingsLanguage` | `en`, `zh` | Changes the `/open-tui` interface language |
-| `inlineFooter` | `true`, `false` | Moves the two main Footer rows into the editor's top and bottom borders; defaults to `false`. Unified mode includes extension statuses in these borders; legacy mode retains separate status rows |
-| `unifiedFooter` | Boolean | General → Unified two-row footer; new installs `true`, existing files without it `false` |
-| `extensionStatusItems` | Keyed preference object | Statuses → per-key `visible`, `row: 1 or 2`, finite numeric `priority`; defaults `true/2/0` |
-| `toolPresentation` | `true`, `false` | Tools → Enhanced presentation; defaults to `true`. Disable for native Tool content; compression and decorative style are separate controls |
-| `cursorStyle` | `block`, `bar`, `underline` | `bar` and `underline` require terminal cursor-shape support |
-| `editorBorderStyle` | `surround`, `minimal` | Appearance → Editor border; Minimal is the new-install default; existing preferences retain their prior behavior. Minimal keeps only horizontal borders with unchanged text inset. Changes apply immediately and are saved; working status and inline footer remain supported |
-| `userMessageLayout` | `normal`, `compact` | Legacy-compatible User layout state; User / Skill → Enabled combines this with the frame switch. Off restores native messages/Skills; On applies that group’s saved style. New-install default `compact` |
-| `toolMessageLayout` | `normal`, `compact` | Tools → Compression: Off / On; controls compact Tool shells and successful-preview hiding while enhanced; new-install default `compact` |
-| `messageLayout` | `normal`, `compact` | Legacy fallback for absent independent layout fields; no shared UI toggle |
-| `userBoxBorder` | Enabled, style, theme/static color, four edge enabled/char controls | User-owned style preferences; the single User / Skill enable switch also updates this frame state. Saved default frame flag is false, with compact left-rail presentation still enabled |
-| `workline.marquee` | Boolean | Appearance → Workline marquee; defaults to `true`. Sweeps a highlight across the working message without scrolling it. Turning it off keeps status/time updates and Pi's native spinner |
-| `workline.attachToBorder` | Boolean | Appearance → Workline attached to border; new-install default is `false`. Set to `false` for a row above the editor with one blank row above and below the visible Workline; never moves Workline into the footer |
-| `icons.mode` | `auto`, `nerd`, `unicode`, `ascii` | Controls footer, Workline, tool presentation and telemetry icons |
-| `footerSegments` | Boolean flags | Shows or hides individual footer data |
-| `footerSegments.capitalizeProviderName` | Boolean | Capitalizes the first character of the provider name in the footer; set it to `false` to keep the provider's original casing |
-| `telemetry` | Boolean flags | Enables telemetry and its individual measurements |
-| `thinkingPeek.lines` | Legacy storage: `0`, `1`, `2` | Off (`0`) / On (`1` or `2`); title-only tree, latest four titles |
-| `replyStatusCapsules` | `{ enabled: false, icons: "text" }` | Inline Assistant reply capsules; icons: `text`, `nerd`, `none` |
-| `toolBoxBorder` | Enabled, style, status/static color, four edge enabled/char controls | Tools frame; disabled by default. Saved default: `double`, `status`, top/left on, bottom/right off. Fixed colors use theme tokens such as `muted` or `accent` |
+| Option                                  | Values                                                               | Notes                                                                                                                                                                                                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `settingsLanguage`                      | `en`, `zh`                                                           | Changes the `/open-tui` interface language                                                                                                                                                                                                                                    |
+| `inlineFooter`                          | `true`, `false`                                                      | Moves the two main Footer rows into the editor's top and bottom borders; defaults to `false`. Unified mode includes extension statuses in these borders; legacy mode retains separate status rows                                                                             |
+| `unifiedFooter`                         | Boolean                                                              | General → Unified two-row footer; new installs `true`, existing files without it `false`                                                                                                                                                                                      |
+| `extensionStatusItems`                  | Keyed preference object                                              | Statuses → per-key `visible`, `row: 1 or 2`, finite numeric `priority`; defaults `true/2/0`                                                                                                                                                                                   |
+| `toolPresentation`                      | `true`, `false`                                                      | Tools → Enhanced presentation; defaults to `true`. Disable for native Tool content; compression and decorative style are separate controls                                                                                                                                    |
+| `cursorStyle`                           | `block`, `bar`, `underline`                                          | `bar` and `underline` require terminal cursor-shape support                                                                                                                                                                                                                   |
+| `editorBorderStyle`                     | `surround`, `minimal`                                                | Appearance → Editor border; Minimal is the new-install default; existing preferences retain their prior behavior. Minimal keeps only horizontal borders with unchanged text inset. Changes apply immediately and are saved; working status and inline footer remain supported |
+| `userMessageLayout`                     | `normal`, `compact`                                                  | Legacy-compatible User layout state; User / Skill → Enabled combines this with the frame switch. Off restores native messages/Skills; On applies that group’s saved style. New-install default `compact`                                                                      |
+| `toolMessageLayout`                     | `normal`, `compact`                                                  | Tools → Compression: Off / On; controls compact Tool shells and successful-preview hiding while enhanced; new-install default `compact`                                                                                                                                       |
+| `messageLayout`                         | `normal`, `compact`                                                  | Legacy fallback for absent independent layout fields; no shared UI toggle                                                                                                                                                                                                     |
+| `userBoxBorder`                         | Enabled, style, theme/static color, four edge enabled/char controls  | User-owned style preferences; the single User / Skill enable switch also updates this frame state. Saved default frame flag is false, with compact left-rail presentation still enabled                                                                                       |
+| `workline.marquee`                      | Boolean                                                              | Appearance → Workline marquee; defaults to `true`. Sweeps a highlight across the working message without scrolling it. Turning it off keeps status/time updates and Pi's native spinner                                                                                       |
+| `workline.attachToBorder`               | Boolean                                                              | Appearance → Workline attached to border; new-install default is `false`. Set to `false` for a row above the editor with one blank row above and below the visible Workline; never moves Workline into the footer                                                             |
+| `icons.mode`                            | `auto`, `nerd`, `unicode`, `ascii`                                   | Controls footer, Workline, tool presentation and telemetry icons                                                                                                                                                                                                              |
+| `footerSegments`                        | Boolean flags                                                        | Shows or hides individual footer data                                                                                                                                                                                                                                         |
+| `footerSegments.capitalizeProviderName` | Boolean                                                              | Capitalizes the first character of the provider name in the footer; set it to `false` to keep the provider's original casing                                                                                                                                                  |
+| `telemetry`                             | Boolean flags                                                        | Enables telemetry and its individual measurements                                                                                                                                                                                                                             |
+| `thinkingPeek.lines`                    | Legacy storage: `0`, `1`, `2`                                        | Off (`0`) / On (`1` or `2`); title-only tree, latest four titles                                                                                                                                                                                                              |
+| `replyStatusCapsules`                   | `{ enabled: false, icons: "text" }`                                  | Inline Assistant reply capsules; icons: `text`, `nerd`, `none`                                                                                                                                                                                                                |
+| `toolBoxBorder`                         | Enabled, style, status/static color, four edge enabled/char controls | Tools frame; disabled by default. Saved default: `double`, `status`, top/left on, bottom/right off. Fixed colors use theme tokens such as `muted` or `accent`                                                                                                                 |
 
 In **Tools**, the first three rows are **Enhanced presentation**, **Compression**, and **Border style**. The first two are independent On/Off switches; Border style cycles Off, Single, Bold, Double, Dashed and Custom. Off hides all subsequent border controls without erasing their stored choices. **User / Skill** has one **Enabled** switch combining layout and frame activation: Off restores native User/Skill presentation and hides every other setting; On exposes the saved style, colors and edges. Existing compact rails count as enabled without a startup rewrite; explicit User styling edits activate that group’s configured frame. Both groups retain independent four-edge/symbol controls. Fixed-color inputs appear only in fixed mode; stored colors can also affect compact rails, with legacy dormant Tool colors preserved until an explicit Tool presentation edit. Symbol/color inputs use Enter to save, Esc to cancel and empty to reset; symbols must occupy one visible column. Right edges remain optional and off by default.
 
@@ -168,7 +176,7 @@ With `inlineFooter` enabled, the two normal Footer rows are rendered inside the 
 
 Top-row data compacts before it is truncated: CWD has priority 0, hostname 1, session name 2, Git 3, and runtime/context 4 (higher survives longer; equal priorities shed earlier items first). The inline border fits its left and right groups separately. Bottom-row statistics survive before the model label.
 
-Footer-owned left-side items use ` · ` separators; right-side items use ` | ` in both regular and inline layouts. Separators inside producer-published status text are preserved.
+Footer-owned left-side items use `·` separators; right-side items use `|` in both regular and inline layouts. Separators inside producer-published status text are preserved.
 
 Git supports unborn branches, simultaneous ahead/behind counts, stashes and detached HEAD. Snapshots refresh on session start, branch changes, tool completion, settled runs and settings changes. Reads are single-flight and pending requests coalesce; superseded results and old-session results cannot overwrite newer state. This is not a general filesystem watcher: edits made outside Pi are observed at the next refresh trigger.
 
@@ -176,12 +184,12 @@ Runtime markers are checked in the current working directory, including suffixes
 
 The single **Workline** merges Pi's editor working message with elapsed run time. A run ends at `agent_settled`, not each low-level `agent_end`: retries, compaction and queued continuations keep the same timer and do not publish a premature result. The final status and duration remain until the next run, session replacement/reload, or successful tree navigation.
 
-| Outcome | Label | Unicode / ASCII icon | Color |
-| --- | --- | --- | --- |
-| Observed normal completion | `done` | `✓` / `+` | Success |
-| Observed interruption | `interrupted` | `■` / `!` | Warning |
-| Observed failure | `failed` | `✗` / `x` | Error |
-| Insufficient outcome evidence | `ended` | `•` / `-` | Muted |
+| Outcome                       | Label         | Unicode / ASCII icon | Color   |
+| ----------------------------- | ------------- | -------------------- | ------- |
+| Observed normal completion    | `done`        | `✓` / `+`            | Success |
+| Observed interruption         | `interrupted` | `■` / `!`            | Warning |
+| Observed failure              | `failed`      | `✗` / `x`            | Error   |
+| Insufficient outcome evidence | `ended`       | `•` / `-`            | Muted   |
 
 Nerd Font mode also uses four distinct glyphs. `done` describes normal host completion, not proof that the user's task succeeded. A failed tool call alone does not make the run failed. Unresolved length-truncated responses and recovery cancellations without decisive evidence show neutral `ended`. Pi 1.1.0's public `agent_settled.aborted` flag also identifies retry or post-loop before-settle cancellation as `interrupted`; older hosts without that flag retain the earlier lifecycle-evidence limitation. This is not exhaustive final-cause diagnosis.
 
@@ -207,11 +215,11 @@ User rails use `┃` (`|` in explicit ASCII mode), theme `userMessageText`, an u
 
 With **Tools → Enhanced presentation** and **Compression** both On, completed successful output/diff/third-party result previews stay hidden until expansion. Tool-result warnings, truncation/limit notices and saved full-output paths also stay folded until expansion, including notices supplied only as metadata. Summaries, expansion hints and codemode activity/errors remain visible; real failure previews and global capability notices are not hidden. Only `toolMessageLayout` controls compression, including with a decorative frame enabled. Turn Enhanced presentation Off for native Tool content; also turn Compression Off and Border style Off for the original shell. Overall Enabled disables the enhancements.
 
-Optional frames override that category's rail/native shell and support four edges, independent presets/characters and colors. Tool frames enclose call/results as one card; User frames preserve native Markdown/transformers and prompt-zone markers, and Skill frames compose real controls. Tool frames retain public renderer composition; User/Skill adaptation remains reversible and instance-local, restoring native rendering on mode-off/disable/cleanup and warning/falling back on incompatible hosts. Tests target Pi 1.1.0, not future hosts or actual terminal/font fidelity. See the [layout checklist](docs/development.md#compact-message-layout-verification).
+Optional frames override that category's rail/native shell and support four edges, independent presets/characters and colors. Tool frames enclose call/results as one card; User frames preserve native Markdown/transformers and prompt-zone markers, and Skill frames compose real controls. Tool frames retain public renderer composition; User/Skill adaptation remains reversible and instance-local, restoring native rendering on mode-off/disable/cleanup and warning/falling back on incompatible hosts. Tests target Pi 1.9.0, not future hosts or actual terminal/font fidelity. See the [layout checklist](docs/development.md#compact-message-layout-verification).
 
 ## Tool presentation
 
-On Pi 1.1.0, every tool call receives unified status/name/argument summaries, a small actual-output/error preview (successful output is hidden when Tools → Compression is On) and measured elapsed time when available: native tools, editing/search extensions, delegate tools, computer-use, MCP and other extensions. Newly encountered tools do not need a styling allowlist entry or dedicated renderer. Verified native contracts add target/command summaries and edit diff previews; unknown schemas use bounded generic argument summaries instead of guessing semantics from a familiar name. Status follows host error evidence, not words such as “error” in output. Historical calls without timing do not acquire a synthetic duration. Expand with Pi's normal tool-expansion shortcut (shown on the card) for available arguments/results; images and their show/hide control, host truncation notices and saved full-output paths remain accessible.
+On Pi 1.9.0, every tool call receives unified status/name/argument summaries, a small actual-output/error preview (successful output is hidden when Tools → Compression is On) and measured elapsed time when available: native tools, editing/search extensions, delegate tools, computer-use, MCP and other extensions. Newly encountered tools do not need a styling allowlist entry or dedicated renderer. Verified native contracts add target/command summaries and edit diff previews; unknown schemas use bounded generic argument summaries instead of guessing semantics from a familiar name. Status follows host error evidence, not words such as “error” in output. Historical calls without timing do not acquire a synthetic duration. Expand with Pi's normal tool-expansion shortcut (shown on the card) for available arguments/results; images and their show/hide control, host truncation notices and saved full-output paths remain accessible.
 
 Specialized third-party call/result components remain usable alongside the unified summary, including their own compact view, controls, images, interactions and important metadata. They are composed as actual components rather than flattened into text or silently cut to the generic preview budget; their native compact bodies may therefore occupy additional space in Tools with Compression Off. Tools → Compression hides successful result components until expansion, while keeping their controls and details available there. Expansion also exposes complete available generic arguments and returned text, so a specialized renderer that only shows metadata cannot hide the rest of the generic preview.
 
@@ -227,7 +235,7 @@ Disable **Tools → Enhanced presentation** (`toolPresentation: false`) to retur
 
 Open TUI installs a reversible, instance-scoped runtime compatibility adapter. It deduplicates cursor visibility commands during renders and, in regular mode, ends synchronized output only after final cursor positioning. It does not modify Pi source/installed files or globally intercept stdout. Disabling/reloading the extension restores its method adaptations and the captured hardware-cursor preference. If the host seam is unavailable, it warns and retains native output rather than claiming flicker prevention.
 
-Recorded-output integration tests now cover the pinned Pi TUI 1.1.0 (earlier evidence covered 1.0.0 and the inspected installed 1.0.4). The adapter uses a non-public rendering method, so future hosts need verification. Actual visual results depend on terminal/tmux synchronized-output support; real terminal flicker and Chinese IME placement still require interactive verification. See the [cursor smoke checklist](docs/development.md#cursor-output-verification).
+Recorded-output integration tests now cover the pinned Pi TUI 1.9.0 (earlier evidence covered 1.0.0 and the inspected installed 1.0.4). The adapter uses a non-public rendering method, so future hosts need verification. Actual visual results depend on terminal/tmux synchronized-output support; real terminal flicker and Chinese IME placement still require interactive verification. See the [cursor smoke checklist](docs/development.md#cursor-output-verification).
 
 ## Turn telemetry
 

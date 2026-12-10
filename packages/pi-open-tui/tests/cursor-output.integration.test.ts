@@ -103,7 +103,7 @@ for (const mode of ["regular", "fullscreen"] as const) for (const style of ["blo
 		assert.equal(f.host.getShowHardwareCursor(), style !== "block");
 		assert.equal(f.editor.getText(), "中文 é 👩‍💻 abc");
 		const rendered = f.editor.render(80).join("\n");
-		assert.equal(rendered.includes("\x1b[7m"), style === "block");
+		assert.equal(rendered.includes("\x1b_pi:fc\x07"), style === "block", "only block keeps the native software cursor");
 		if (style !== "block") assert.ok(f.initialOutput.includes(style === "bar" ? "\x1b[6 q" : "\x1b[4 q"));
 
 		const unchanged = f.render();

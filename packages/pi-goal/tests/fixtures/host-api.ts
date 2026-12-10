@@ -1,10 +1,10 @@
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { Type } from "@earendil-works/pi-ai";
 import type {
 	ExtensionAPI,
 	ExtensionToolContext,
 } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import type { getDelegateClient } from "../../../pi-delegate/src/api.ts";
 
 // The caller supplies the real SOURCE or BUILT public API, never a fake API.

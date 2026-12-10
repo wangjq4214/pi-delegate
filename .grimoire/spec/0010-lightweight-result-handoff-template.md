@@ -40,12 +40,12 @@ No blocking decision or ADR conflict remains in this scope. Exact heading wordin
 
 For a task that has no conflicting explicit output requirement, the instructions request a concise, readable report containing the following content. Stable grouping is useful; literal heading spelling or a machine-readable layout is not required.
 
-| Report part | Requested content |
-| --- | --- |
-| Completion | Completed work and main conclusions; unfinished work or remaining scope stated separately. |
-| Changes | Changed file paths with short descriptions; explicitly state no file changes when applicable. |
-| Deliverables | Available commit references, patch paths or other artifact paths; explicitly state when none are available. |
-| Verification | Checks actually performed, their commands and results; checks not performed and the reasons. |
+| Report part            | Requested content                                                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Completion             | Completed work and main conclusions; unfinished work or remaining scope stated separately.                                    |
+| Changes                | Changed file paths with short descriptions; explicitly state no file changes when applicable.                                 |
+| Deliverables           | Available commit references, patch paths or other artifact paths; explicitly state when none are available.                   |
+| Verification           | Checks actually performed, their commands and results; checks not performed and the reasons.                                  |
 | Blockers and decisions | Blockers and decisions needed from the parent; include options/recommendation when applicable, or state that none are needed. |
 
 - Support modification, investigation/review and testing tasks without requiring a Git repository or file edits.
@@ -88,12 +88,12 @@ Expose one optional reporting selection on the existing parent-only `delegate` t
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Public delegation input | Parent caller → accepted delegation | Optional `resultFormat: "handoff"`; existing task/context and execution inputs | Valid selection propagated for either execution mode; omission retains current behavior. |
-| Child task submission | Shared runner → child prompt processing | Original task/context plus the selected advisory reporting instructions | A submitted reporting request with task-specific-output precedence; no compliance guarantee. |
-| Child final output | Child → runner/result formatter | Available final text and existing execution/stop information, possibly absent/partial on failure | Existing outcome and available output, without format validation, repair or fabricated reports. |
-| Result access | Retained result → initiating call, background delivery/query, task-panel view | Existing result text, metadata and scope ownership | Existing on-demand/delivery presentation, truncation and accounting; no second report representation. |
+| Seam                    | Connects                                                                      | Expects                                                                                          | Provides                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Public delegation input | Parent caller → accepted delegation                                           | Optional `resultFormat: "handoff"`; existing task/context and execution inputs                   | Valid selection propagated for either execution mode; omission retains current behavior.              |
+| Child task submission   | Shared runner → child prompt processing                                       | Original task/context plus the selected advisory reporting instructions                          | A submitted reporting request with task-specific-output precedence; no compliance guarantee.          |
+| Child final output      | Child → runner/result formatter                                               | Available final text and existing execution/stop information, possibly absent/partial on failure | Existing outcome and available output, without format validation, repair or fabricated reports.       |
+| Result access           | Retained result → initiating call, background delivery/query, task-panel view | Existing result text, metadata and scope ownership                                               | Existing on-demand/delivery presentation, truncation and accounting; no second report representation. |
 
 ## End-to-End Tests
 

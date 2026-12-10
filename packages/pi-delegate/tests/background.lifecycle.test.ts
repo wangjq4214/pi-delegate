@@ -69,6 +69,7 @@ async function withRuntime(
 		beforeTree: { release(): void };
 		treeEntered: () => boolean;
 		start(task: string): Promise<{ id: string; child: Child }>;
+		startDirect(task: string): Promise<{ id: string; child: Child }>;
 		releaseChild(): Promise<void>;
 		unknown(id: string): Promise<void>;
 	}) => Promise<void>,
@@ -177,9 +178,33 @@ async function withRuntime(
 			s.bindExtensions({ mode: "tui", onError: (e) => errors.push(e.error) });
 		runtime.setRebindSession(bind);
 		await bind(runtime.session);
-		expect(VERSION).toBe("1.1.0");
+		expect(VERSION).toBe("1.9.0");
 		const host = runtime;
 		const seen = new Set<number>();
+		const accept = (details: BackgroundTaskDetails) => {
+			expect(details.status).toBe("initializing");
+		};
+		const waitForChild = async () => {
+			const child = await eventually(
+				() =>
+					readdirSync(logs)
+						.filter((f) => f.endsWith(".json"))
+						.map(
+							(f) => JSON.parse(readFileSync(join(logs, f), "utf8")) as Child,
+						)
+						.find((c) => c.child && !seen.has(c.pid)),
+				(c) => !!c,
+				"new child",
+			);
+			if (!child) throw new Error("Missing child");
+			seen.add(child.pid);
+			await eventually(
+				() => existsSync(join(logs, `${child.pid}.child-ready`)),
+				Boolean,
+				"child gate",
+			);
+			return child;
+		};
 		await action({
 			runtime: host,
 			logs,
@@ -190,26 +215,29 @@ async function withRuntime(
 				const ack = tool(host.session, "delegate");
 				const d = ack.details as unknown as BackgroundTaskDetails;
 				expect(ack.isError).toBe(false);
-				expect(d.status).toBe("initializing");
+				accept(d);
 				expect(ack.usage).toBeUndefined();
-				const child = await eventually(
-					() =>
-						readdirSync(logs)
-							.filter((f) => f.endsWith(".json"))
-							.map(
-								(f) => JSON.parse(readFileSync(join(logs, f), "utf8")) as Child,
-							)
-							.find((c) => c.child && !seen.has(c.pid)),
-					(c) => !!c,
-					"new child",
+				const child = await waitForChild();
+				return { id: d.taskId, child };
+			},
+			async startDirect(task) {
+				// Pi 1.9 rejects prompts while tree navigation is in progress, so accept
+				// through the real registered tool instead of the model transcript.
+				const runner = host.session.extensionRunner;
+				const definition = runner.getToolDefinition("delegate");
+				if (!definition) throw new Error("Missing delegate tool");
+				const callId = `navigation-direct-${process.pid}-${seen.size}`;
+				const ack = await definition.execute(
+					callId,
+					{ task, context: "explicit-only", background: true },
+					undefined,
+					undefined,
+					runner.createToolContext(callId, undefined),
 				);
-				if (!child) throw new Error("Missing child");
-				seen.add(child.pid);
-				await eventually(
-					() => existsSync(join(logs, `${child.pid}.child-ready`)),
-					Boolean,
-					"child gate",
-				);
+				const d = ack.details as unknown as BackgroundTaskDetails;
+				expect(ack.isError).toBe(false);
+				accept(d);
+				const child = await waitForChild();
 				return { id: d.taskId, child };
 			},
 			releaseChild: () => writeFile(join(logs, "child-release"), "release"),
@@ -248,13 +276,13 @@ test.serial(
 			const navigation = s.navigateTree(target, { summarize: false });
 			await eventually(h.treeEntered, Boolean, "before-tree gate");
 			expect(s.sessionManager.getLeafId()).toBe(source);
-			const { id, child } = await h.start("accepted during navigation");
+			const { id, child } = await h.startDirect("accepted during navigation");
 			expect(s.sessionManager.getLeafId()).not.toBe(target);
 			h.beforeTree.release();
 			expect((await navigation).cancelled).toBe(false);
 			cleaned(child, h.logs);
 			expect(s.sessionManager.getLeafId()).toBe(target);
-			expect(s.messages.some((m) => textOf(m).includes(id))).toBe(false); // Source acknowledgement excluded.
+			expect(s.messages.some((m) => textOf(m).includes(id))).toBe(false); // No transcript entry on target leaf.
 			let starts = 0;
 			const off = s.subscribe((e) => {
 				if (e.type === "agent_start") starts++;

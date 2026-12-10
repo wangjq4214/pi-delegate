@@ -313,15 +313,17 @@ export class TaskPanel {
 					hint = "Enter: submit · Esc: discard and back";
 				} else if (this.page === "confirm") {
 					tabs = "Cancel task?";
-					body = new Text(
-						[
-							`Task ID: ${task.taskId}`,
-							"Cancellation does not roll back file changes or external side effects.",
-							"Waits for owned process/initialization cleanup, not workspace removal.",
-						].join("\n"),
-						0,
-						0,
-					).render(inner);
+					body = [
+						...new Text(
+							[
+								`Task ID: ${task.taskId}`,
+								"Cancellation does not roll back file changes or external side effects.",
+								"Waits for owned process/initialization cleanup, not workspace removal.",
+							].join("\n"),
+							0,
+							0,
+						).render(inner),
+					];
 					this.confirmationFits = height >= 9 && body.length + 6 <= height;
 					hint = "Enter: confirm cancellation · Esc: back";
 				} else {

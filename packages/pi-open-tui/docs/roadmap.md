@@ -23,6 +23,7 @@ Removing implemented items does not close their outstanding live-terminal checks
 **Why next:** `renderExtensionStatusLines` in `src/footer.ts` currently sorts keys alphabetically and wraps every non-empty status. One verbose extension can therefore consume many rows; only a global visibility switch exists.
 
 **Implementation sequence:**
+
 1. Add validated status-display preferences in `src/config.ts` and controls in `src/settings-command.ts`. Preserve the current unlimited behavior for existing configurations; choose any bounded new-install default explicitly.
 2. Add a pure selection/layout policy before rendering: hidden keys are excluded from the compact view, pinned visible keys come first, explicit order follows, and remaining keys use a deterministic fallback. Reserve room for overflow; pinning gives priority, not permission to exceed the row budget.
 3. Expose the current footer status source to an on-demand viewer through `src/footer.ts` and `src/index.ts`. Read host status data, not transcript text; do not introduce a second task-state store or polling timer.
@@ -37,6 +38,7 @@ Removing implemented items does not close their outstanding live-terminal checks
 **Why next:** configuration validation and safe replacement already exist, as does clearing an individual border symbol/color. The missing work is page-level recovery and a consolidated explanation of why a feature is unavailable.
 
 **Implementation sequence:**
+
 1. Define explicit page-to-field ownership in `src/settings-command.ts`; reset only owned known fields against the documented current defaults in `src/config.ts`. Preserve unknown fields, unrelated pages, and the other message category; do not confuse an explicit reset with legacy-load normalization.
 2. Reuse the existing save/apply path in `src/index.ts`, including session-only warnings after save failure and deferred editor replacement until the settings overlay closes.
 3. Collect read-only diagnostic facts from `src/icons.ts`, `src/host-adapters.ts`, `src/tool-presentation.ts`, and their existing capability checks. Report unavailable observations as unknown; do not claim to detect installed fonts, actual IME correctness, or terminal flicker.
@@ -53,6 +55,7 @@ Removing implemented items does not close their outstanding live-terminal checks
 **Scope proposal:** Minimal reduces decorative/status density; Standard uses the documented normal baseline; Diagnostic exposes useful footer/telemetry fields; Presentation hides this extension's CWD, hostname, session name, thinking titles, and extension statuses. Presentation is not a privacy/redaction guarantee: Git labels, native header/transcript, tool arguments, and other extensions can still reveal sensitive information.
 
 **Implementation sequence:**
+
 1. Build explicit field patches on top of current configuration, not whole-file replacement. Reuse P1 reset/preview behavior; do not change language, icon/font preference, or unrelated User/Tool styling implicitly.
 2. Separate base preferences from effective session configuration in `src/index.ts`. Apply a temporary focus override at read time rather than saving then restoring a stale snapshot. Proposed edit behavior: explicit settings edits update the base; exiting focus reveals those edits.
 3. Clear temporary mode on disable, reload, and session replacement. Reuse existing editor/footer/presentation update hooks and shared refresh ownership; applying a named persistent preset remains an explicit save action.
@@ -67,6 +70,7 @@ Removing implemented items does not close their outstanding live-terminal checks
 **Why feasible:** `src/index.ts` already combines `RunOutcomeTracker` and `TurnTelemetryTracker` at `agent_settled`, but retains only the latest Workline result. The trackers should remain measurement owners; a small history store owns retention, and the viewer owns formatting.
 
 **Implementation sequence:**
+
 1. Append one scalar record per settled run, after outcome and telemetry calculation, never at each `agent_end`. Record outcome/duration even when telemetry is unavailable. Keep the current TPS/TTFT definitions; add availability metadata where numeric normalization currently loses the distinction between missing usage and measured zero.
 2. Evict oldest records at the cap. Clear on session replacement/reload and successful tree navigation, matching current result boundaries rather than mixing branches. Proposed collection policy: only while Open TUI and telemetry are enabled; no reconstruction of earlier history.
 3. Add a keyboard-accessible viewer via the settings command surface. Do not retain prompts, tool content, reasoning, assistant messages, or a cross-session database; do not create transcript entries.

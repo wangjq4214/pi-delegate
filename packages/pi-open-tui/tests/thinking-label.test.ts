@@ -65,7 +65,7 @@ initTheme("dark");
 
 for (const mode of ["regular", "fullscreen"] as const) {
 	test(`title tree renders bounded native ${mode} rows and preserves expansion and frozen resize`, (t) => {
-		assert.equal(VERSION, "1.1.0");
+		assert.equal(VERSION, "1.9.0");
 		let columns = 80;
 		const terminal: Terminal = {
 			get columns() { return columns; }, rows: 24, kittyProtocolActive: false,
@@ -192,7 +192,7 @@ for (const mode of ["regular", "fullscreen"] as const) {
 				let passes = 0;
 				do {
 					requested = false;
-					(tui as unknown as { doRender(): void }).doRender();
+					tui.renderNow();
 					assert.ok(++passes <= 3, "native-frame publication must settle, not cause an endless render loop");
 				} while (requested);
 			};

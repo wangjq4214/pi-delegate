@@ -72,47 +72,47 @@
 
 ```json
 {
-  "enabled": true,
-  "inlineFooter": false,
-  "settingsLanguage": "en",
-  "cursorStyle": "bar",
-  "editorBorderStyle": "minimal",
-  "icons": { "mode": "auto" },
-  "footerSegments": {
-    "cwd": true,
-    "hostname": false,
-    "sessionName": false,
-    "gitBranch": true,
-    "gitStatus": true,
-    "gitCommit": false,
-    "runtime": true,
-    "context": true,
-    "tokens": true,
-    "cost": true,
-    "extensionStatuses": true,
-    "capitalizeProviderName": true
-  },
-  "telemetry": {
-    "enabled": true,
-    "tps": true,
-    "ttft": true,
-    "duration": true,
-    "tokens": true,
-    "stalls": true,
-    "cost": true
-  },
-  "workline": { "marquee": true, "attachToBorder": false },
-  "thinkingPeek": { "lines": 1 },
-  "toolPresentation": true,
-  "messageLayout": "compact",
-  "toolBoxBorder": {
-    "enabled": false,
-    "style": "double",
-    "colorMode": "status",
-    "top": { "enabled": true },
-    "bottom": { "enabled": false },
-    "left": { "enabled": true }
-  }
+	"enabled": true,
+	"inlineFooter": false,
+	"settingsLanguage": "en",
+	"cursorStyle": "bar",
+	"editorBorderStyle": "minimal",
+	"icons": { "mode": "auto" },
+	"footerSegments": {
+		"cwd": true,
+		"hostname": false,
+		"sessionName": false,
+		"gitBranch": true,
+		"gitStatus": true,
+		"gitCommit": false,
+		"runtime": true,
+		"context": true,
+		"tokens": true,
+		"cost": true,
+		"extensionStatuses": true,
+		"capitalizeProviderName": true
+	},
+	"telemetry": {
+		"enabled": true,
+		"tps": true,
+		"ttft": true,
+		"duration": true,
+		"tokens": true,
+		"stalls": true,
+		"cost": true
+	},
+	"workline": { "marquee": true, "attachToBorder": false },
+	"thinkingPeek": { "lines": 1 },
+	"toolPresentation": true,
+	"messageLayout": "compact",
+	"toolBoxBorder": {
+		"enabled": false,
+		"style": "double",
+		"colorMode": "status",
+		"top": { "enabled": true },
+		"bottom": { "enabled": false },
+		"left": { "enabled": true }
+	}
 }
 ```
 
@@ -135,54 +135,62 @@ Separate the User/Skill and Tool preference contracts while preserving their est
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Settings ownership | `/open-tui` → independent User/Skill and Tool preferences | Clearly scoped controls and explicit user changes | Changes only the selected group; preserves other preferences and normal save feedback |
-| Configuration compatibility | Existing config/new-install snapshot → effective preferences | Legacy fields, partial files, new independent selections and file-existence distinction | Old appearance without rewriting existing files; captured defaults only for new installations |
-| User/Skill presentation | User-side preferences → User and Skill components | Content, theme, available width and native interactions/markers | Comparable four-edge customization for both component types; intact Skill expansion and User content |
-| Tool presentation | Tool-side preferences + public host renderer chain → call/result card | Existing renderers, execution evidence, detailed content, theme and width | Independent four-edge card decoration and status/static colors with preserved renderer capabilities |
-| Frame geometry/input | Selected edges/symbols + real component → rendered rows and input routing | Display-column widths, resize, expansion and opaque image rows | Width-safe borders/corners and usable child interactions without flattening content |
+| Seam                        | Connects                                                                  | Expects                                                                                 | Provides                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Settings ownership          | `/open-tui` → independent User/Skill and Tool preferences                 | Clearly scoped controls and explicit user changes                                       | Changes only the selected group; preserves other preferences and normal save feedback                |
+| Configuration compatibility | Existing config/new-install snapshot → effective preferences              | Legacy fields, partial files, new independent selections and file-existence distinction | Old appearance without rewriting existing files; captured defaults only for new installations        |
+| User/Skill presentation     | User-side preferences → User and Skill components                         | Content, theme, available width and native interactions/markers                         | Comparable four-edge customization for both component types; intact Skill expansion and User content |
+| Tool presentation           | Tool-side preferences + public host renderer chain → call/result card     | Existing renderers, execution evidence, detailed content, theme and width               | Independent four-edge card decoration and status/static colors with preserved renderer capabilities  |
+| Frame geometry/input        | Selected edges/symbols + real component → rendered rows and input routing | Display-column widths, resize, expansion and opaque image rows                          | Width-safe borders/corners and usable child interactions without flattening content                  |
 
 ## End-to-End Tests
 
 These are future acceptance scenarios, not tests run during refinement.
 
 ### E1 — Independent User/Skill and Tool settings
+
 - **Given:** A transcript contains ordinary User messages, a Skill invocation card, Tool call/results and an Assistant reply.
 - **When:** The user changes User-side line style, edge selection and color, then independently changes Tool-side settings.
 - **Then:** The first change affects ordinary User and Skill cards only; the second affects Tool cards only. Assistant presentation/content is unchanged. Reload retains both independent selections.
 
 ### E2 — Optional four-edge frames and custom characters
+
 - **Given:** Each group has its four-edge controls available.
 - **When:** Enable all edges, then disable right/bottom independently; configure a right-edge symbol and a symbol on another edge.
 - **Then:** User, Skill and Tool presentations honor their own edge/symbol choices; full-frame preset corners connect, open configurations omit disabled edges, and Tool call/result sections form one card. Existing presets/custom overrides remain usable.
 
 ### E3 — Skill interactions and specialized Tool content
+
 - **Given:** A Skill card can expand/collapse and a Tool renderer has controls, detailed content or imagery.
 - **When:** Apply four-sided decoration and activate the original controls, including after resizing.
 - **Then:** Skill content/expansion and Tool functionality remain accessible; input coordinates remain correct, image rows are not corrupted, and presentation does not replace execution or transcript content.
 
 ### E4 — New installation matches the captured default
+
 - **Given:** No existing Open TUI configuration file.
 - **When:** The upgraded extension initializes and renders User, Skill and Tool messages.
 - **Then:** Effective settings match R5's snapshot translated into independent categories. The compact left-rail appearance remains, with no new top/bottom/right User/Skill borders and no Tool double-line box. Bar cursor, minimal editor border, detached Workline and the remaining captured preferences match the baseline.
 
 ### E5 — Existing customized configuration survives upgrade untouched
+
 - **Given:** Existing configurations include the captured baseline, normal and compact modes, enabled/disabled Tool boxes, custom glyphs, fixed/status colors, disabled enhancement and unrelated/unknown preferences.
 - **When:** Upgrade, start and reload without editing settings.
 - **Then:** Existing configuration bytes and effective preferences remain unchanged; dormant box options stay dormant, active legacy boxes keep their priority, no right border appears, and new-install defaults do not replace user choices.
 
 ### E6 — Partial legacy configuration does not receive changed defaults
+
 - **Given:** A valid existing partial legacy file omits fields whose new defaults differ from the previous defaults, as well as all new independent/right-edge fields.
 - **When:** The upgraded extension loads it without settings edits.
 - **Then:** Its former effective appearance/preferences are retained, no migration writes occur, and missing fields do not acquire the captured new-install baseline merely because it is now the default.
 
 ### E7 — First explicit independent edit and save feedback
+
 - **Given:** A legacy file still drives both groups compatibly.
 - **When:** The user explicitly changes one category, saves and restarts; separately exercise a failed save through the normal settings path.
 - **Then:** The selected category changes and persists on successful save, while the other category and unrelated preferences remain equivalent to their prior settings. Failed saves retain the existing persistence feedback and do not masquerade as a successful persisted upgrade.
 
 ### E8 — Colors, width, fallback and lifecycle
+
 - **Given:** Long Chinese/emoji/combining-character content, a narrow terminal, ASCII/non-ASCII modes, User/Skill cards and running/completed/failed Tool calls.
 - **When:** Toggle right edges, expand content, resize/change theme, switch Tool status/fixed color mode, disable the extension or use an unsupported host.
 - **Then:** Frames stay within available columns; right edges/corners align on text rows; status-based Tool colors and independent fixed selections work; User/Skill colors do not follow Tool status. Existing native fallback and cleanup/restoration remain intact, without private Tool-component patches.
