@@ -30,7 +30,7 @@ pi-delegate is a TypeScript extension for Pi. It launches one-off subagents over
 pi install npm:@wangjq4214/pi-delegate
 ```
 
-The npm package includes the built extension and worktree skill; no local build is required.
+The npm package includes the built extension, `CHANGELOG.md`, and worktree skill; no local build is required. Install without an exact `@X.Y.Z` suffix to let Pi detect new `latest` npm releases automatically, and run `pi update --extensions` (or `pi update npm:@wangjq4214/pi-delegate`) to upgrade; pinning `@X.Y.Z` disables automatic update checks.
 
 ### Local development setup
 

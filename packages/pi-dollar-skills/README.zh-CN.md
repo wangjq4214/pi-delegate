@@ -17,7 +17,7 @@ bun run --filter @wangjq4214/pi-dollar-skills build
 pi -e ./packages/pi-dollar-skills/dist/index.js
 ```
 
-包已配置为可公开发布到 npm；首次发布和 Trusted Publisher 配置仍需维护者完成，以上命令不会执行这些操作。发布后可用 `pi install npm:@wangjq4214/pi-dollar-skills` 安装。不要同时加载源码与构建产物。
+包已配置为可公开发布到 npm；首次发布和 Trusted Publisher 配置仍需维护者完成，以上命令不会执行这些操作。发布后可用不锁定 `@X.Y.Z` 精确版本的 `pi install npm:@wangjq4214/pi-dollar-skills` 安装，使 Pi 自动检测 npm `latest` 新版本并通过 `pi update --extensions` 升级（锁定 `@X.Y.Z` 会跳过自动检测）。不要同时加载源码与构建产物。
 
 ## 使用方式
 
