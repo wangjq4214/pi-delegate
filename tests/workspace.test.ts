@@ -78,6 +78,7 @@ test("delegate retains its public Pi manifest and publication boundary", () => {
 		"dist",
 		"skills",
 		"docs",
+		"CHANGELOG.md",
 		"README.md",
 		"README.zh-CN.md",
 	]);
@@ -131,4 +132,24 @@ test("goal is a public Pi extension consuming the aligned delegate API", () => {
 	expect(delegate.exports["./api"]).toBeDefined();
 	for (const script of ["build", "typecheck", "test"])
 		expect(goal.scripts[script]).toBeString();
+});
+
+test("public workspace packages ship CHANGELOG.md with matching version headings", () => {
+	for (const name of [
+		"pi-delegate",
+		"pi-open-tui",
+		"pi-dollar-skills",
+		"pi-goal",
+	]) {
+		const pkg = manifest(`packages/${name}`);
+		expect(pkg.files).toContain("CHANGELOG.md");
+		const changelogPath = resolve(root, "packages", name, "CHANGELOG.md");
+		expect(existsSync(changelogPath)).toBe(true);
+		const changelog = readFileSync(changelogPath, "utf8");
+		const heading = new RegExp(
+			`^##\\s+\\[?${pkg.version.replaceAll(".", "\\.")}\\]?(?:\\s|$)`,
+			"m",
+		);
+		expect(changelog).toMatch(heading);
+	}
 });
