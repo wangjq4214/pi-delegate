@@ -89,41 +89,47 @@
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Public delegate boundary | `pi-goal` → `pi-delegate` public API | Explicit task/context, `cwd`, invocation options, presentation-replacement opt-in, cancellation signal | Shared task records, admission, accounting, in-flight `taskId`/phase observations, selective compact-row suppression, terminal outcomes |
-| Global persistence | `pi-goal` store ↔ `$PI_CODING_AGENT_DIR/goals/` | Goal ID, `cwd`, typed timestamped JSONL entries | Reconstructible durable state, per-record error isolation, no project-local bookkeeping |
-| Confirmation gate | Draft tool / parent chat → runtime UI → controller | Proposed objective, criteria, explicit positive integer allowance, `cwd` | Runtime-owned Start/Cancel bound to exact draft; prevents model self-authorization |
-| Human inspection & live view | Commands & TUI widget ↔ controller/store/observations | Current runtime state, global store, host theme/width | Read-only human summaries/details, compact 3-row live progress, demand-only animation, clean disposal |
+| Seam                         | Connects                                              | Expects                                                                                                | Provides                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Public delegate boundary     | `pi-goal` → `pi-delegate` public API                  | Explicit task/context, `cwd`, invocation options, presentation-replacement opt-in, cancellation signal | Shared task records, admission, accounting, in-flight `taskId`/phase observations, selective compact-row suppression, terminal outcomes |
+| Global persistence           | `pi-goal` store ↔ `$PI_CODING_AGENT_DIR/goals/`       | Goal ID, `cwd`, typed timestamped JSONL entries                                                        | Reconstructible durable state, per-record error isolation, no project-local bookkeeping                                                 |
+| Confirmation gate            | Draft tool / parent chat → runtime UI → controller    | Proposed objective, criteria, explicit positive integer allowance, `cwd`                               | Runtime-owned Start/Cancel bound to exact draft; prevents model self-authorization                                                      |
+| Human inspection & live view | Commands & TUI widget ↔ controller/store/observations | Current runtime state, global store, host theme/width                                                  | Read-only human summaries/details, compact 3-row live progress, demand-only animation, clean disposal                                   |
 
 ## End-to-End Tests
 
 ### E1 — Worker progress without duplicate Agents rows
+
 - **Given:** A confirmed goal, planned item, and unrelated ordinary delegate task with controlled queue/init/run holds.
 - **When:** Goal dispatches its worker while the user views the TUI before return.
 - **Then:** The compact 3-row goal view shows live phase/item; `/goal status` exposes the exact observed `taskId`; the goal task never flashes in delegate's compact Agents rows while the unrelated task does; both remain discoverable in delegate tools and `/delegates`; worker completion alone does not increment accepted counts.
 
 ### E2 — Acceptance, independent review, rejection, and completion
+
 - **Given:** A worker result pending assessment with sufficient allowance.
 - **When:** Parent records acceptance evidence, runs fresh independent review, and exercises rejected/error/stale review vs current approval.
 - **Then:** Only explicit acceptance increments counts; review displays distinctly without a delegate compact row; rejected/error/stale reviews leave the goal unfinished; only current valid approval completes the goal.
 
 ### E3 — Conversational creation and runtime-owned confirmation
+
 - **Given:** User runs `/goal <natural-language objective>`.
 - **When:** Parent discusses and proposes a draft; user edits draft or cancels, then confirms a final draft with explicit finite allowance.
 - **Then:** Draft discussion dispatches no work; modifying any draft field invalidates prior confirmation; Cancel starts nothing; Start activates the goal controller and global journal.
 
 ### E4 — Readable global list, exact saved lookup, and damaged records
+
 - **Given:** Absent store, mixed valid/corrupt records across multiple `cwd`s with Unicode text, and invalid lookup IDs.
 - **When:** User runs `/goal list` and `/goal status <id>`.
 - **Then:** Empty, partial-success-with-errors, and overall failures are distinguished; valid records remain visible beside per-record errors; saved active state is never presented as confirmed live execution; no mutation or automatic resume occurs.
 
 ### E5 — Allowance exhaustion, pause, cleanup, and deliberate recovery
+
 - **Given:** Active goal work/review and an unrelated delegation under allowance exhaustion, user pause during cleanup hold, or scope invalidation/restart.
 - **When:** Allowance runs out, user pauses, or session restarts/navigates branches.
 - **Then:** Goal stops scheduling without extra wrap-up calls; pause cancels only goal-owned children and waits for cleanup; unrelated work and consumed usage remain intact; restart requires explicit resume + reinspection without reconnecting dead processes or replaying blindly.
 
 ### E6 — Public API, non-TUI, width/theme, and animation lifecycle
+
 - **Given:** Source and built entries in both load orders, non-TUI mode, narrow/Unicode/control-character inputs, theme switches, and view disposal during held execution.
 - **When:** Goals execute, animate, switch themes, and dispose/invalidate while late callbacks arrive.
 - **Then:** Default delegate API clients are unaffected; unsupported integration fails visibly; animation runs only for observed active worker/reviewer execution and stops immediately on transition/disposal; late ticks/callbacks never repopulate replacement scopes.

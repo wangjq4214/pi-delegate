@@ -53,32 +53,36 @@
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Parent tool surface | Parent model → `delegate.ts` | Validated parameters, parent-only registration | `delegate`, `delegate_list`, `delegate_wait`, `delegate_status`, `delegate_steer`, `delegate_cancel` |
-| Admission & runner | `scheduling.ts` → `runner.ts` → Pi RPC child | Captured config/cwd/pressure/budget, FIFO slot, cancellation signal | Fresh child, reconstructed tools, verified model/thinking, serialized steering, cleanup before slot release |
-| Task records & usage | Runner observations → `tasks.ts` & `usage.ts` | Exact `taskId`, scope generation, authoritative/streaming usage | Scope-lifetime query/wait/panel source and separate cumulative delegated total |
-| Presentation & panel | `tasks.ts` / runner → `status.ts` & `task-panel.ts` | Active host theme, terminal width, selective row-suppression opt-in | Compact Agents widget (5s terminal retention) and `/delegates` overlay |
-| Public consumer API | `pi-goal` / `pi-btw` → `api.ts` | Task/context, `cwd`, invocation options, presentation-replacement opt-in | Shared admission/execution/records/accounting and in-flight task observations |
+| Seam                 | Connects                                            | Expects                                                                  | Provides                                                                                                    |
+| -------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Parent tool surface  | Parent model → `delegate.ts`                        | Validated parameters, parent-only registration                           | `delegate`, `delegate_list`, `delegate_wait`, `delegate_status`, `delegate_steer`, `delegate_cancel`        |
+| Admission & runner   | `scheduling.ts` → `runner.ts` → Pi RPC child        | Captured config/cwd/pressure/budget, FIFO slot, cancellation signal      | Fresh child, reconstructed tools, verified model/thinking, serialized steering, cleanup before slot release |
+| Task records & usage | Runner observations → `tasks.ts` & `usage.ts`       | Exact `taskId`, scope generation, authoritative/streaming usage          | Scope-lifetime query/wait/panel source and separate cumulative delegated total                              |
+| Presentation & panel | `tasks.ts` / runner → `status.ts` & `task-panel.ts` | Active host theme, terminal width, selective row-suppression opt-in      | Compact Agents widget (5s terminal retention) and `/delegates` overlay                                      |
+| Public consumer API  | `pi-goal` / `pi-btw` → `api.ts`                     | Task/context, `cwd`, invocation options, presentation-replacement opt-in | Shared admission/execution/records/accounting and in-flight task observations                               |
 
 ## End-to-End Tests
 
 ### Core RPC execution, parent-only boundary, and tool inheritance
+
 - **Given:** Parent with active direct tools, inactive discoverable tools (`tool_search`/`codemode`), and separately an unreconstructible runtime-only tool.
 - **When:** Delegate runs synchronously and child inspects/invokes tools; also test startup failure stderr capture.
 - **Then:** Delegation tools are unreachable in children; active/discoverable tools are reconstructed without proxying; unreconstructible tools fail explicitly; startup failures include bounded stderr tail; child processes are cleaned up on all exits.
 
 ### Background execution, query-only retrieval, waiting, and steering
+
 - **Given:** Long-lived TUI/RPC parent session with concurrent background and synchronous tasks.
 - **When:** Launch background work, wait with `delegate_wait` (`any`/`all`, default/custom timeout, abort), steer with `delegate_steer` (during init vs active vs settled, slash-prefixed text), retrieve via `delegate_status`, and navigate branches or reload.
 - **Then:** No automatic completion messages or idle wake-ups occur; `delegate_wait` returns statuses only without cancelling on timeout/abort; `delegate_steer` returns truthful receipts and rejects synchronous/not-ready/terminal tasks; branch/session invalidation cleans up and blocks stale results.
 
 ### Concurrency, model/thinking verification, `cwd`, pressure, budgets, and handoff
+
 - **Given:** Pool limit 4 with >4 submissions, exact model/thinking overrides (including adjusted thinking and child-only auth failure), custom `cwd` + worktree MCP prep, opt-in `pressure: {}`, opt-in `budget`, and `resultFormat: "handoff"`.
 - **When:** Tasks queue, initialize, run, hit pressure/budget thresholds, or cancel while queued.
 - **Then:** FIFO admission holds slots through cleanup; model/thinking confirm before task start without fallback or parent mutation; omitted pressure sends no reminders while enabled pressure reminds once per stage; budget cancels immediately with explicit stop cause and retained partial text/usage; handoff stays advisory without validation.
 
 ### Usage accounting, Agents widget, and `/delegates` panel
+
 - **Given:** Active and completed/failed/cancelled tasks across both modes, theme switches, narrow widths, and consumer-suppressed invocations.
 - **When:** Tasks stream, expire after 5s, navigate branches, and are inspected/controlled in `/delegates`.
 - **Then:** Cumulative delegated total survives 5s row expiry and branch navigation without double-counting and stays separate from Pi parent totals; Agents rows render rail/theme/alignment safely; `/delegates` preserves selection by `taskId` and keeps controls background-only.

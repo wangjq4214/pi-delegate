@@ -22,37 +22,42 @@ Compose skill discovery with the host's autocomplete provider: filter skill comm
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Skill discovery | Pi session → extension | Available skill identity, description, and source location | Candidate metadata and instruction resolution |
-| Autocomplete composition | Active editor / host provider ↔ extension | Current text, cursor, and existing suggestions | Filtered `/` suggestions, `$` skill candidates, and `$skill-name` insertion |
-| Submission preparation | User input → extension → Pi/model context | Request text, skill references, and optional images | Full referenced instructions with locations, retaining user request and images |
-| Multi-skill rendering | Extension custom message → Pi / Open TUI renderer | Skill snapshots, request text, and attachments | Native-style expandable skill cards compatible with native Pi and Open TUI |
-| Editor coexistence | Pi / Open TUI ↔ extension | Host-managed active editor | Skill interaction without replacing that editor |
+| Seam                     | Connects                                          | Expects                                                    | Provides                                                                       |
+| ------------------------ | ------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Skill discovery          | Pi session → extension                            | Available skill identity, description, and source location | Candidate metadata and instruction resolution                                  |
+| Autocomplete composition | Active editor / host provider ↔ extension         | Current text, cursor, and existing suggestions             | Filtered `/` suggestions, `$` skill candidates, and `$skill-name` insertion    |
+| Submission preparation   | User input → extension → Pi/model context         | Request text, skill references, and optional images        | Full referenced instructions with locations, retaining user request and images |
+| Multi-skill rendering    | Extension custom message → Pi / Open TUI renderer | Skill snapshots, request text, and attachments             | Native-style expandable skill cards compatible with native Pi and Open TUI     |
+| Editor coexistence       | Pi / Open TUI ↔ extension                         | Host-managed active editor                                 | Skill interaction without replacing that editor                                |
 
 ## End-to-End Tests
 
 ### Slash discovery excludes only skills
+
 - **Given:** An interactive session has available skills and ordinary slash commands.
 - **When:** The user opens `/` command suggestions.
 - **Then:** Skill entries are absent, ordinary commands remain available, and skills stay loaded for Pi's automatic matching.
 
 ### Dollar selection and continued composition
+
 - **Given:** Multiple available skills with names and descriptions.
 - **When:** The user types `$`, filters by partial name, and accepts a candidate.
 - **Then:** `$skill-name` is inserted, the user can continue typing, and no request is submitted on selection.
 
 ### Full injection on submission (leading and inline)
+
 - **Given:** An available skill with known instruction text and source location.
 - **When:** The user submits `$skill-name <request>` or `Use $skill-name to inspect these changes`.
 - **Then:** The model-bound context contains the full skill instructions, its location, and the preserved surrounding request.
 
 ### Multiple skills, attachments, and card presentation
+
 - **Given:** Two distinct available skills and an attached image.
 - **When:** The user submits one message referencing both skills with surrounding prose and the image.
 - **Then:** Both full instruction sets, locations, surrounding prose, and image reach the model; in interactive TUI (native Pi and Open TUI), each skill renders as an expandable card without losing the request.
 
 ### Native editor and Open TUI coexistence
+
 - **Given:** The extension enabled with the native editor and separately alongside Open TUI.
 - **When:** The user performs `/` discovery, `$` selection, editing, and submission.
 - **Then:** Behavior is consistent without replacing the active editor or modifying host files.

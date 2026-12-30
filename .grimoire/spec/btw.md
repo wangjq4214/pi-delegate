@@ -18,34 +18,39 @@ Use the public Pi custom overlay interface for centered placement and focus cont
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Overlay and context | Pi TUI → `pi-btw` | Public custom overlay interface and current main-branch text | Centered overlay, focused input, branch/session-scoped side history, read-only main-branch snapshot |
+| Seam                | Connects                            | Expects                                                                 | Provides                                                                                                                  |
+| ------------------- | ----------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Overlay and context | Pi TUI → `pi-btw`                   | Public custom overlay interface and current main-branch text            | Centered overlay, focused input, branch/session-scoped side history, read-only main-branch snapshot                       |
 | Delegated execution | `pi-btw` → public `pi-delegate` API | Question, scoped dialogue context, consumer-managed presentation option | Invocation progress, terminal answer or failure, suppressed compact Agents row, unchanged delegate records and accounting |
 
 ## End-to-End Tests
 
 ### Open and ask from an empty side chat
+
 - **Given:** First use of `/btw` in a Pi TUI session.
 - **When:** Run bare `/btw`, type a question, and press Enter.
 - **Then:** A centered overlay opens with a focused input and no usage notification or request; submitting shows the question, status, and answer or truthful failure; the main chat does not reflow or receive a turn.
 
 ### Close, reopen, and follow up
+
 - **Given:** A completed exchange in the side chat overlay.
 - **When:** Press Esc, then run `/btw` again and ask a follow-up referring to the earlier answer.
 - **Then:** Esc returns focus to the main editor without clearing history; reopening focuses the side input with prior exchanges visible and usable as follow-up context.
 
 ### Isolate branch and session changes
+
 - **Given:** Side-chat history or an in-flight side request on the current branch/session.
 - **When:** Switch branches or sessions and open `/btw`.
 - **Then:** Previous exchanges are cleared and not forwarded to new requests; results from an old in-flight request do not populate the new chat.
 
 ### Preserve quick ask and one-way context
+
 - **Given:** Recent current-branch dialogue and an abandoned branch or main tool outputs.
 - **When:** Run `/btw <question>` referring to recent current-branch dialogue.
 - **Then:** The question runs in the centered chat while the main editor keeps focus; only bounded current-branch text is forwarded (no abandoned-branch material or main tool outputs); neither question nor answer enters the main transcript or next main-model request.
 
 ### Verify inheritance and coexistence
+
 - **Given:** A parent session with active/discoverable tools and exclusions.
 - **When:** Run a side request alongside an ordinary delegate invocation.
 - **Then:** Both receive the same registered tools, active subset, and exclusions, with normal delegate records and accounting; only the side request suppresses its own compact Agents row.

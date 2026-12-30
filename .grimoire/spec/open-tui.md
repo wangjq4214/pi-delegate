@@ -56,37 +56,42 @@
 
 ### Seams
 
-| Seam | Connects | Expects | Provides |
-| --- | --- | --- | --- |
-| Tool renderer composition | Pi host renderer chain ↔ `tool-presentation.ts` | Public `registerToolRenderer`, `next()`, execution/codemode metadata | Universal compact/expanded cards, folded compact notices, preserved third-party capabilities |
-| Settings & compatibility | `/open-tui` ↔ `~/.pi/agent/open-tui.json` | New-install snapshot, legacy/partial configs, explicit user edits | Independent User/Skill, Tool, Footer, Thinking, and Capsule prefs without startup rewrites |
-| Shared UI refresh | Workline, Tools, Thinking ↔ `ui-refresh.ts` | Demand subscriptions, consumer cadences, lifecycle resets | Coalesced periodic ticks, idle stop, independent elapsed measurements |
-| Footer status layout | Pi `setStatus()` → `footer.ts` / `editor.ts` & panel | Keyed status text, theme, width, per-item prefs | Two-row unified layout (regular & inline), `+N` overflow, full-content panel |
-| Reply status capsules | Pi Assistant Markdown → `reply-status-capsules.ts` | `registerMarkdownTransformer`, streaming state, width, icon mode | In-place filled semantic capsules for complete typed markers only |
+| Seam                      | Connects                                             | Expects                                                              | Provides                                                                                     |
+| ------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Tool renderer composition | Pi host renderer chain ↔ `tool-presentation.ts`      | Public `registerToolRenderer`, `next()`, execution/codemode metadata | Universal compact/expanded cards, folded compact notices, preserved third-party capabilities |
+| Settings & compatibility  | `/open-tui` ↔ `~/.pi/agent/open-tui.json`            | New-install snapshot, legacy/partial configs, explicit user edits    | Independent User/Skill, Tool, Footer, Thinking, and Capsule prefs without startup rewrites   |
+| Shared UI refresh         | Workline, Tools, Thinking ↔ `ui-refresh.ts`          | Demand subscriptions, consumer cadences, lifecycle resets            | Coalesced periodic ticks, idle stop, independent elapsed measurements                        |
+| Footer status layout      | Pi `setStatus()` → `footer.ts` / `editor.ts` & panel | Keyed status text, theme, width, per-item prefs                      | Two-row unified layout (regular & inline), `+N` overflow, full-content panel                 |
+| Reply status capsules     | Pi Assistant Markdown → `reply-status-capsules.ts`   | `registerMarkdownTransformer`, streaming state, width, icon mode     | In-place filled semantic capsules for complete typed markers only                            |
 
 ## End-to-End Tests
 
 ### Universal tools, compact warning folding, and codemode
+
 - **Given:** Native, edit/search, delegate, MCP/unknown tools, a specialized third-party renderer with controls/images, and a codemode call with mixed child outcomes.
 - **When:** Render collapsed/expanded in compact and normal layouts, and on an unsupported host.
 - **Then:** All tools receive unified styling; compact collapsed calls fold truncation/limit notices and full-output paths and restore them on expansion; specialized controls/images remain usable; codemode nests children with distinct script/child/run outcomes; unsupported hosts fall back natively with a notice.
 
 ### Independent User/Skill vs Tool borders and upgrade safety
+
 - **Given:** New-install (no config), full legacy config, and partial legacy config with User, Skill, Tool, and Assistant messages.
 - **When:** Initialize, reload without edits, then explicitly edit User/Skill and Tool borders/colors independently and resize.
 - **Then:** Existing/partial configs remain byte-unchanged with prior appearance; new installs match the captured baseline; category edits affect only their own scope; four-edge frames fit terminal columns and preserve Skill click-to-expand and images.
 
 ### Thinking title tree, spinner parity, and shared refresh
+
 - **Given:** Active thinking with headings/step titles/standalone bold titles, guide-word prose, code examples, a 40-char Chinese title at 77 columns, concurrent Workline/Tool timers, and subsequent plain/thinking messages.
 - **When:** Stream, stall without deltas, complete/interrupt/fail, and dispose/reset session.
 - **Then:** At most 4 chronological titles (5 rows max) render; elapsed time never disappears before title clips; Think and Workline spinners match speed via one shared refresh owner that stops when idle; completed summaries persist on their own components across subsequent messages; Git/runtime snapshots are never polled by UI ticks.
 
 ### Unified Footer extension statuses
+
 - **Given:** New install and pre-upgrade config, multiple keyed `setStatus()` producers, narrow terminal width, and `inlineFooter` toggled on/off.
 - **When:** Producers update/clear statuses and the user configures visibility, logical row, and priority in `/open-tui`.
 - **Then:** New installs use 2 rows with `+N` overflow and recoverable panel content; existing configs retain legacy layout until opted in; inline mode maps rows 1–2 to top/bottom editor borders with no extra rows; Widgets remain unmanaged.
 
 ### Inline reply status capsules
+
 - **Given:** Feature off by default, then enabled across Text, Nerd Font, and None icon modes, with streaming typed markers (`success`, `failure`, `warning`, `action`), Chinese labels, old fixed-label markers, code/quoted examples, and saved replies.
 - **When:** Stream, switch icon modes, and toggle the feature off and back on.
 - **Then:** Only complete typed markers in Assistant bodies render as filled capsules; Text/None avoid missing-glyph ends; disabling restores ordinary Markdown and removes guidance without mutating saved history.
