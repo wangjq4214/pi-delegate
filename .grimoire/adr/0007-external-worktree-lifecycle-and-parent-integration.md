@@ -1,7 +1,10 @@
 # External worktree lifecycle and parent-owned integration
 
-**Status:** Proposed
+**Status:** Active
 **Date:** 2026-10-04
+**Applies to:** `packages/pi-delegate/src/`, `packages/pi-delegate/skills/delegate-worktree/`
+**Enforced by:** `packages/pi-delegate/tests/worktree-skill.test.ts`, `packages/pi-delegate/tests/worktree-handoff.integration.test.ts`
+**Revisit when:** Plugin-managed Git worktrees or automated merging becomes an explicitly authorized runtime responsibility.
 
 ## Context
 
@@ -41,4 +44,4 @@ Later in the same refinement conversation, the user accepted the recommended ski
 
 ## Requirements contract (2026-10-05)
 
-[Spec 0008 — Delegation working directory and bundled worktree skill](../spec/0008-delegation-cwd-and-bundled-worktree-skill.md) now expresses the accepted workflow and directory handoff. It retains the boundary between plugin execution, skill-managed workspaces and parent integration. This is a requirements draft, not implementation or runtime verification.
+[Spec 0008 — Delegation working directory and bundled worktree skill](../spec/delegate.md) now expresses the accepted workflow and directory handoff. It retains the boundary between plugin execution, skill-managed workspaces and parent integration. This is a requirements draft, not implementation or runtime verification.

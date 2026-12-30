@@ -1,7 +1,10 @@
 # Adapt cursor output within the Open TUI extension runtime
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-07
+**Applies to:** `packages/pi-open-tui/src/cursor-output.ts`, `packages/pi-open-tui/src/editor.ts`
+**Enforced by:** `packages/pi-open-tui/tests/cursor-output.test.ts`, `packages/pi-open-tui/tests/cursor-output.integration.test.ts`
+**Revisit when:** Pi TUI commits regular-mode synchronized output after final hardware-cursor positioning and deduplicates cursor visibility natively.
 
 ## Context
 

@@ -1,7 +1,10 @@
 # Advisory result handoff without result validation or acceptance ownership
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-12
+**Applies to:** `packages/pi-delegate/src/result-format.ts`, `packages/pi-delegate/src/delegate.ts`
+**Enforced by:** `packages/pi-delegate/tests/result-format.test.ts`
+**Revisit when:** Structured schema-validated subagent result contracts become an explicitly requested feature.
 
 ## Context
 
@@ -36,7 +39,7 @@ The public option and report content belong in the requirements contract, not in
 
 ## Requirements contract
 
-[Spec 0010 — Lightweight result handoff template](../spec/0010-lightweight-result-handoff-template.md) expresses the accepted public option, reporting content, result-channel boundaries and future acceptance scenarios. At authoring time this record was Proposed: no implementation or runtime verification had started.
+[Spec 0010 — Lightweight result handoff template](../spec/delegate.md) expresses the accepted public option, reporting content, result-channel boundaries and future acceptance scenarios. At authoring time this record was Proposed: no implementation or runtime verification had started.
 
 ## Implementation evidence (2026-10-12)
 

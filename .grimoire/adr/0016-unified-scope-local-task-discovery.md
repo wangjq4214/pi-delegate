@@ -1,7 +1,10 @@
 # Unified scope-local task discovery with background-only controls
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-08
+**Applies to:** `packages/pi-delegate/src/tasks.ts`, `packages/pi-delegate/src/task-query.ts`, `packages/pi-delegate/src/task-panel.ts`
+**Enforced by:** `packages/pi-delegate/tests/tasks.test.ts`, `packages/pi-delegate/tests/task-query.test.ts`, `packages/pi-delegate/tests/task-panel.test.ts`, `packages/pi-delegate/tests/task-center.integration.test.ts`
+**Revisit when:** Tasks gain cross-session persistence or synchronous tasks gain independent task-addressed cancellation/steering.
 **Supersedes:** [0004-task-addressed-runtime-steering](./0004-task-addressed-runtime-steering.md), only its exclusion of public synchronous task handles. Its background-only steering, runner ownership, readiness, receipt, sequencing and lifecycle decisions remain in force.
 **Superseded by:** [ADR 0021](./0021-query-only-background-result-retrieval.md), only the automatic completion-delivery responsibility and observations retained here. Discovery, on-demand results, retention and control boundaries remain unchanged; ADR 0021 is now realized; see its dated verification section.
 
@@ -46,4 +49,4 @@ Ordinary interface fields, pagination parameters, panel layout and keybindings b
 
 ## Requirements drafting authorization (2026-10-08)
 
-After the recording-stage discussion, the user invoked `grimoire-spec` and confirmed the proposed single-overlay list/detail/action flow and spec-only endpoint. [Spec 0009 — Task listing, unified details and floating task panel](../spec/0009-task-listing-details-and-floating-panel.md) expresses the accepted contract and future acceptance scenarios. This authorization does not start implementation, change this ADR's Proposed status or establish runtime/UI verification.
+After the recording-stage discussion, the user invoked `grimoire-spec` and confirmed the proposed single-overlay list/detail/action flow and spec-only endpoint. [Spec 0009 — Task listing, unified details and floating task panel](../spec/delegate.md) expresses the accepted contract and future acceptance scenarios. This authorization does not start implementation, change this ADR's Proposed status or establish runtime/UI verification.

@@ -1,7 +1,10 @@
 # Instance-local User message layout adaptation
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-12
+**Applies to:** `packages/pi-open-tui/src/user-message-layout.ts`, `packages/pi-open-tui/src/host-adapters.ts`, `packages/pi-open-tui/src/host-patches.ts`
+**Enforced by:** `packages/pi-open-tui/tests/runtime.test.ts`, `packages/pi-open-tui/tests/config.test.ts`
+**Revisit when:** Pi exposes a public replacement renderer API for ordinary User messages.
 
 ## Context
 

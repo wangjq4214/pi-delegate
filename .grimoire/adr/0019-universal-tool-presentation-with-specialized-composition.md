@@ -1,7 +1,10 @@
 # Universal tool presentation with specialized renderer composition
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-12
+**Applies to:** `packages/pi-open-tui/src/tool-presentation.ts`, `packages/pi-open-tui/src/tool-presentation-policy.ts`
+**Enforced by:** `packages/pi-open-tui/tests/tool-presentation.integration.test.ts`
+**Revisit when:** Pi provides a unified native tool-card framing seam that supersedes extension-level universal composition.
 **Partially supersedes:** [ADR 0018](./0018-public-host-tool-renderer-composition.md), only its treatment of unknown schemas and specialized third-party renderers as a reason to retain an entirely unenhanced presentation.
 
 ## Context
@@ -23,6 +26,6 @@ Sources: the accepted conversation above; `packages/pi-open-tui/src/tool-present
 ## Consequences
 
 - Newly encountered tools receive generic styling without a per-name implementation prerequisite; dedicated optimizations may still rely on verified schemas.
-- Requirements and acceptance scenarios for coverage, third-party capability preservation and codemode child rows belong in [Spec 0011](../spec/0011-open-tui-tool-call-presentation.md). The existing recognized-native-only implementation is not evidence of universal coverage.
+- Requirements and acceptance scenarios for coverage, third-party capability preservation and codemode child rows belong in [Spec 0011](../spec/open-tui.md). The existing recognized-native-only implementation is not evidence of universal coverage.
 - This supersedes only the exclusion-by-fallback interpretation of ADR 0018; its conservative semantic handling and other boundaries remain in force.
 - No specific internal component design, new execution behavior, package coupling, full child-result archive or completed implementation/verification is established by this record.

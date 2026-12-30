@@ -1,7 +1,10 @@
 # Opt-in delegation soft pressure
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-25
+**Applies to:** `packages/pi-delegate/src/pressure.ts`, `packages/pi-delegate/src/runner.ts`, `packages/pi-delegate/src/tasks.ts`
+**Enforced by:** `packages/pi-delegate/tests/pressure.test.ts`, `packages/pi-delegate/tests/pressure.integration.test.ts`
+**Revisit when:** Default-on pressure is requested again or advisory pressure is retired.
 **Supersedes:** [ADR 0003 — Per-delegation soft pressure](./0003-per-delegation-soft-pressure.md), only its automatic enablement when pressure configuration is omitted.
 
 ## Context
@@ -11,7 +14,7 @@ The user requested that delegate stop automatically sending pressure messages, r
 Sources:
 
 - This refinement request: “Do not send delegate pressure messages automatically; make them opt-in and disabled by default because some tasks are too long for this behavior” (translated).
-- [ADR 0003](./0003-per-delegation-soft-pressure.md) and [spec 0003](../spec/0003-subagent-soft-pressure.md): the previous default-on policy and advisory reminder contract.
+- [ADR 0003](./0003-per-delegation-soft-pressure.md) and [spec 0003](../spec/delegate.md): the previous default-on policy and advisory reminder contract.
 - `packages/pi-delegate/src/pressure.ts` at refinement baseline: omitted configuration resolved to warning/urgent defaults and reminder instructions encouraged early wrap-up.
 - [ADR 0022](./0022-opt-in-task-execution-budgets.md): execution budgets are a separate opt-in cancellation policy.
 

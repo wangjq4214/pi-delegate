@@ -1,11 +1,14 @@
 # Expose bounded child stderr by default on delegation startup failure
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-05
+**Applies to:** `packages/pi-delegate/src/startup-diagnostics.ts`, `packages/pi-delegate/src/rpc.ts`
+**Enforced by:** `packages/pi-delegate/tests/startup-diagnostics.test.ts`, `packages/pi-delegate/tests/startup-observability.test.ts`
+**Revisit when:** Pi provides structured startup error diagnostics over RPC or redaction requirements mandate opt-in stderr capture.
 
 ## Context
 
-The user requested actionable error information when pi-delegate fails to start a child. [Spec 0001](../spec/0001-rpc-subagent-delegation.md) already requires explicit reporting of startup and reconstruction failures. The current `packages/pi-delegate/src/rpc.ts` drains and discards stderr to avoid copying potentially sensitive extension output into tool results; unexpected child exits therefore expose process status without stderr diagnostics.
+The user requested actionable error information when pi-delegate fails to start a child. [Spec 0001](../spec/delegate.md) already requires explicit reporting of startup and reconstruction failures. The current `packages/pi-delegate/src/rpc.ts` drains and discards stderr to avoid copying potentially sensitive extension output into tool results; unexpected child exits therefore expose process status without stderr diagnostics.
 
 The refinement discussion offered automatic failure-only disclosure or explicitly enabled diagnostics. The user accepted automatic disclosure after being informed that stderr may contain sensitive information. This is a bounded startup-diagnostics capability, not completion of the broader traceable-results item in `packages/pi-delegate/docs/roadmap.md`.
 

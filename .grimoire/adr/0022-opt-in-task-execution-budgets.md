@@ -1,7 +1,10 @@
 # Opt-in task execution budgets with upfront child disclosure
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-12
+**Applies to:** `packages/pi-delegate/src/budget.ts`, `packages/pi-delegate/src/runner.ts`, `packages/pi-delegate/src/observed-output.ts`
+**Enforced by:** `packages/pi-delegate/tests/budget.test.ts`, `packages/pi-delegate/tests/budget.runner.test.ts`
+**Revisit when:** Token/cost budget enforcement or provider-level hard ceilings are explicitly authorized.
 
 ## Context
 
@@ -26,7 +29,7 @@ Sources:
 - Disclose the effective limits, counting boundary and stop behavior in the original task prompt before child model work, with guidance to prioritize the core goal and prepare an honest report within the budget. Disclosure is information for planning, not a promise of completion, model consumption/compliance, or extra authority.
 - Treat limits as observed stop triggers, not exact process-stop deadlines or provider-request ceilings. RPC observation/cancellation races and cleanup can extend activity past a threshold. Cancellation cannot roll back files, external effects or already incurred/unreported usage. Token and monetary ceilings remain outside this increment.
 
-This is additive to ADRs 0003, 0006 and 0021, not a supersession of their pressure, scheduling, ownership, retrieval or accounting decisions. [Spec 0012](../spec/0012-opt-in-task-execution-budgets.md) supplies the requirements contract and representative verification scenarios.
+This is additive to ADRs 0003, 0006 and 0021, not a supersession of their pressure, scheduling, ownership, retrieval or accounting decisions. [Spec 0012](../spec/delegate.md) supplies the requirements contract and representative verification scenarios.
 
 ## Consequences
 

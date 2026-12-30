@@ -1,7 +1,10 @@
 # Per-delegation soft pressure without automatic cancellation
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-03
+**Applies to:** `packages/pi-delegate/src/pressure.ts`, `packages/pi-delegate/src/runner.ts`
+**Enforced by:** `packages/pi-delegate/tests/pressure.test.ts`, `packages/pi-delegate/tests/pressure.integration.test.ts`
+**Revisit when:** Pi RPC adds native subagent wrap-up hooks or advisory pressure is retired in favor of hard budgets alone.
 **Superseded by:** [ADR 0028 — Opt-in delegation soft pressure](./0028-opt-in-delegation-soft-pressure.md), for default-on enablement only. The replacement is Completed; the implementation evidence below describes the previous default-on behavior.
 
 ## Context
@@ -36,7 +39,7 @@ The user chose soft pressure to encourage earlier completion without introducing
 
 ## Realization and verification (2026-10-04)
 
-The corrected bullet above described the spec-only stage. Implementation and real-host verification were subsequently authorized and completed; the requirements contract and its evidence table are in [spec 0003 — Subagent soft pressure](../spec/0003-subagent-soft-pressure.md#implementation-verification-2026-10-04).
+The corrected bullet above described the spec-only stage. Implementation and real-host verification were subsequently authorized and completed; the requirements contract and its evidence table are in [spec 0003 — Subagent soft pressure](../spec/delegate.md).
 
 Implementation: `src/pressure.ts` owns the `pressure` parameter schema, `validatePressureInput`, per-field defaults and the cross-stage strict-greater check in `resolvePressure`, the `PressureClock` abstraction and the task-local `TaskPressure` state machine. `src/delegate.ts` resolves one policy per invocation and rejects invalid input before any child is spawned (`validatePressureInput` → clone-safe `__piDelegatePressureError`), constructs `TaskPressure` only after task onset, serializes pressure through the shared steering boundary, and disposes it on settlement/abort. `src/status.ts` renders the visual-only acknowledged stage (`pressure: none / warning / urgent`).
 

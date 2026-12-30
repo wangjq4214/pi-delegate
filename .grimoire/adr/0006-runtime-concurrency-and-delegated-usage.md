@@ -1,7 +1,10 @@
 # Runtime-local concurrency scheduling and delegated usage accounting
 
-**Status:** Proposed
+**Status:** Active
 **Date:** 2026-10-04
+**Applies to:** `packages/pi-delegate/src/scheduling.ts`, `packages/pi-delegate/src/usage.ts`, `packages/pi-delegate/src/observed-usage.ts`
+**Enforced by:** `packages/pi-delegate/tests/scheduling.test.ts`, `packages/pi-delegate/tests/scheduling.runtime.test.ts`, `packages/pi-delegate/tests/usage.test.ts`
+**Revisit when:** Cross-session concurrency coordination or host-merged background usage accounting becomes supported by Pi.
 
 ## Context
 
@@ -16,8 +19,8 @@ Sources:
 - This refinement conversation: the initial request, the recommended rules and accounting/UI scope, and the user's acceptance and format correction.
 - `src/delegate.ts`: synchronous and background registration paths, shared execution runner, child initialization/cleanup, message-event usage accumulation and final-entry readback.
 - `src/background.ts`: background execution ownership, result retention, query/cancellation, completion delivery and branch/runtime invalidation.
-- `src/status.ts` and [spec 0004](../spec/0004-agent-status-ui.md): visual-only Agents rows, initialization-excluding time, theme/width behavior and 5-second terminal retention.
-- `src/configuration.ts` and [spec 0006](../spec/0006-per-task-model-selection.md): invocation snapshots and verified model/thinking metadata.
+- `src/status.ts` and [spec 0004](../spec/delegate.md): visual-only Agents rows, initialization-excluding time, theme/width behavior and 5-second terminal retention.
+- `src/configuration.ts` and [spec 0006](../spec/delegate.md): invocation snapshots and verified model/thinking metadata.
 - Installed Pi 1.0.0 `node_modules/@earendil-works/pi-ai/dist/types.d.ts` and `dist/models.js`: usage categories, reasoning as an output subset, and model-rate cost calculation.
 - Installed Pi 1.0.0 `node_modules/@earendil-works/pi-coding-agent/dist/core/usage-totals.js` and `dist/modes/interactive/components/footer.js`: host totals include usage entries, assistant/tool-result messages and usage-bearing compaction/branch-summary entries.
 
@@ -34,7 +37,7 @@ These sources establish existing behavior and available integration points, not 
 - Keep this delegated total separate from Pi's parent-session total. Synchronous delegated usage continues through the synchronous tool result; background usage remains separately reported as in ADR 0002. Do not add the delegated aggregate to the host parent total or expose background query/completion results as a new top-level charge.
 - Treat displayed cost as the Pi/provider usage cost estimate, not a supplier invoice or a guarantee of actual subscription/custom-provider expenditure. Retain reported partial usage on cancellation/transport failure and disclose that unavailable provider data cannot be recovered. Visibility does not introduce automatic budget cancellation; pressure remains advisory.
 
-This is additive to ADRs 0002–0005, not a supersession of their lifecycle, accounting, steering or model-selection boundaries. [Spec 0007 — Concurrency scheduling and delegated cost visibility](../spec/0007-concurrency-scheduling-and-cost-visibility.md) defines the startup concurrency setting, authorized UI additions and representative verification scenarios.
+This is additive to ADRs 0002–0005, not a supersession of their lifecycle, accounting, steering or model-selection boundaries. [Spec 0007 — Concurrency scheduling and delegated cost visibility](../spec/delegate.md) defines the startup concurrency setting, authorized UI additions and representative verification scenarios.
 
 ## Consequences
 

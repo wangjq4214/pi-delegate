@@ -1,7 +1,10 @@
 # Session-owned background delegation with completion delivery
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-03
+**Applies to:** `packages/pi-delegate/src/background.ts`, `packages/pi-delegate/src/delegate.ts`, `packages/pi-delegate/src/inheritance.ts`
+**Enforced by:** `packages/pi-delegate/tests/background.test.ts`, `packages/pi-delegate/tests/background.lifecycle.test.ts`, `packages/pi-delegate/tests/background.integration.test.ts`
+**Revisit when:** Pi adds durable cross-session background services or a parent-side modal dialog routing protocol for background children.
 **Supersedes:** [0001-rpc-subagents-and-parent-only-delegation](./0001-rpc-subagents-and-parent-only-delegation.md)
 **Superseded by:** [ADR 0021](./0021-query-only-background-result-retrieval.md), only the automatic completion-delivery, busy-parent follow-up and idle-parent wake-up policy. The remaining lifecycle and accounting decisions retain their recorded status; ADR 0021 is now realized; see its dated verification section.
 
@@ -56,7 +59,7 @@ These choices fulfill the user's nonblocking execution and eventual result-deliv
 
 ## Realization and verification (2026-10-03)
 
-The source-inspection caveat above describes proposal-stage evidence. Implementation now exists in `src/background.ts`, `src/delegate.ts` and `src/inheritance.ts`, with the requirements contract and verification recorded in [spec 0002](../spec/0002-session-owned-background-delegation.md#implementation-verification-2026-10-03).
+The source-inspection caveat above describes proposal-stage evidence. Implementation now exists in `src/background.ts`, `src/delegate.ts` and `src/inheritance.ts`, with the requirements contract and verification recorded in [spec 0002](../spec/delegate.md).
 
 Real Pi 1.0.0 RPC and SDK TUI-mode tests verify independent background execution, model-visible busy/idle result delivery, query recovery, explicit cancellation, UI request refusal, separate usage, reload/replacement/shutdown cleanup, and branch-navigation isolation. Review-found eventless-idle and navigation-window defects were corrected and regression-tested. Final post-format tests (86 passed, 0 failed), typecheck, Biome check and diff whitespace check passed.
 

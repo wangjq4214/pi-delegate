@@ -114,7 +114,7 @@ Changes crossing the delegate boundary also need delegate regressions; goal-only
 
 ### Verification limits
 
-The [bounded-goals specification](../../../.grimoire/spec/0019-bounded-goals-on-delegate.md) records historical baseline and later conversational-creation evidence separately. Those results are not fresh verification of a later working tree; avoid copying stale test counts into current claims.
+The [bounded-goals specification](../../../.grimoire/spec/goal.md) records historical baseline and later conversational-creation evidence separately. Those results are not fresh verification of a later working tree; avoid copying stale test counts into current claims.
 
 Deterministic pinned-host tests verify RPC confirmation payloads/actions, lifecycle behavior and source/built integration. They do **not** establish manual TUI rendering or keyboard/IME acceptance, live-provider interpretation, other host-version compatibility, or Windows ACL privacy. The recorded workspace verification has two POSIX-only permission skips on Windows; goal's store permission case is one of them. A skip is not a passing privacy guarantee.
 

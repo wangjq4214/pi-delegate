@@ -1,14 +1,28 @@
 <!-- GRIMOIRE:START -->
 ## Grimoire
 
-This project maintains a grimoire at `.grimoire/`:
+This project maintains shared knowledge at `.grimoire/`:
 
-- `CONTEXT.md` — domain concepts and terminology (may split into `CONTEXT-[domain].md`)
-- `adr/` — architecture decision records
-- `spec/` — requirements specifications
-- `ticket/` — implementation plans
+- `CONTEXT.md` — project glossary and non-obvious domain constraints (may split into `CONTEXT-[domain].md`)
+- `adr/` — active architecture decision records (scan `adr/INDEX.md` first)
+- `spec/` — living capability/domain specifications
 
-Consult relevant grimoire files before making design decisions that affect project concepts, architecture, or requirements.
+Consult `adr/INDEX.md` and relevant grimoire files before making design decisions that affect project concepts, architecture, or requirements.
+
+Workflow orchestrators (invoke directly or route via `grimoire-help`; do not auto-escalate on routine edits):
+
+| Need | Workflow |
+| --- | --- |
+| Unsure which workflow to pick (natural-language routing) | `grimoire-help` |
+| Onboarding to an unfamiliar repo or legacy subsystem | `grimoire-onboard` |
+| Fuzzy requirements, spec, or tickets | `grimoire-refine` |
+| High-risk change impact, blast radius, or go/no-go review | `grimoire-assess` |
+| Coordinated implementation, QA gates, or checkpoints | `grimoire-loop` |
+| Urgent bug fix, regression, or incident patch | `grimoire-hotfix` |
+| Pre-commit/PR self-check, diff cleanup, and handoff summary | `grimoire-ship` |
+| Subsystem or repo-wide structural refactor | `grimoire-refactor` |
+| Periodic cleanup of stale tracked `.grimoire/` docs | `grimoire-tidy` |
+| Routine bounded task or direct Q&A | Plain request (no orchestrator) |
 <!-- GRIMOIRE:END -->
 
 <!-- CODEGRAPH_START -->

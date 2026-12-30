@@ -94,7 +94,7 @@ Pause revokes scheduling immediately, cancels only goal-owned children, and wait
 
 Goal does not provide an OS sandbox, enforced read-only review, automatic worktrees/merges, side-effect rollback, general DAG engine, recursive agent teams, or exact provider-billing cap. Saved objectives and criteria are currently immutable; task plans are flat upserts. Proposed additions belong in the [roadmap](docs/roadmap.md), not the current feature list.
 
-Tests use deterministic local providers and isolated temporary user roots. Pinned-host tests do not establish manual terminal keyboard/IME acceptance, live-provider behavior, other host versions, or Windows ACL isolation. See [Testing](docs/development.md#testing) and [Spec 0019](../../.grimoire/spec/0019-bounded-goals-on-delegate.md) for evidence and limits.
+Tests use deterministic local providers and isolated temporary user roots. Pinned-host tests do not establish manual terminal keyboard/IME acceptance, live-provider behavior, other host versions, or Windows ACL isolation. See [Testing](docs/development.md#testing) and [the goal spec](../../.grimoire/spec/goal.md) for evidence and limits.
 
 ## Documentation
 

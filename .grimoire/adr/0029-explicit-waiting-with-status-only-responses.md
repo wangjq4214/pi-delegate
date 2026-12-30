@@ -1,7 +1,10 @@
 # Explicit waiting with status-only responses
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-25
+**Applies to:** `packages/pi-delegate/src/task-wait.ts`, `packages/pi-delegate/src/delegate.ts`
+**Enforced by:** `packages/pi-delegate/tests/task-wait.test.ts`
+**Revisit when:** A demonstrated need justifies incremental/cursor task queries or wait-attached report payloads.
 
 ## Context
 
@@ -25,11 +28,11 @@ Sources:
 
 - Waiting can reduce repeated polling without repeatedly delivering reports to the parent context.
 - Waiting completion and report retrieval remain separate operations; obtaining a report may require a subsequent explicit query. Task termination is not evidence that the user's requirements were fulfilled.
-- Exact request/response fields, wait conditions, timeout values and lifecycle/error cases were not yet settled at initial recording. The subsequently accepted requirements are recorded in [Spec 0016](../spec/0016-explicit-status-only-delegation-waiting.md); that contract, not earlier unconfirmed suggestions, governs the increment.
+- Exact request/response fields, wait conditions, timeout values and lifecycle/error cases were not yet settled at initial recording. The subsequently accepted requirements are recorded in [Spec 0016](../spec/delegate.md); that contract, not earlier unconfirmed suggestions, governs the increment.
 - This record preserves the settled responsibility boundary only. At initial recording no spec/ticket endpoint had yet been selected. The user subsequently selected one spec without tickets or implementation planning; that refinement stage did not authorize implementation or claim runtime verification.
 
 ## Realization and verification (2026-10-25)
 
-The user's subsequent explicit `grimoire-loop` invocation authorized implementation of [Spec 0016](../spec/0016-explicit-status-only-delegation-waiting.md). Waiting now observes existing task records, defaults to any/30 seconds with optional all and a 120-second maximum, and returns statuses without reports or top-level child usage. Existing result queries, execution owners and lifecycle cleanup remain separate; no lightweight-query mode or cursor protocol was introduced.
+The user's subsequent explicit `grimoire-loop` invocation authorized implementation of [Spec 0016](../spec/delegate.md). Waiting now observes existing task records, defaults to any/30 seconds with optional all and a 120-second maximum, and returns statuses without reports or top-level child usage. Existing result queries, execution owners and lifecycle cleanup remain separate; no lightweight-query mode or cursor protocol was introduced.
 
 The spec's dated evidence section maps all five requirement groups to deterministic tests, public registration/lifecycle checks and actual Pi RPC source/built-entry scenarios, including child direct/search/codemode exclusion. Workspace tests, check, typecheck and build passed; the strengthened final fixture was reverified in source and built modes. Inline review/check found no remaining confirmed blockers. Evidence is local to the pinned Pi 1.1.0 host and deterministic providers, not manual terminal/IME acceptance or a broader compatibility claim.

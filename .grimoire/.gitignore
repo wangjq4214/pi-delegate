@@ -9,6 +9,3 @@
 !/spec/
 !/spec/**/
 !/spec/**/*.md
-!/ticket/
-!/ticket/**/
-!/ticket/**/*.md

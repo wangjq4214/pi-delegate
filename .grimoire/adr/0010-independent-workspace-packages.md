@@ -1,6 +1,10 @@
 # Independent packages in a Bun workspace
 
-**Status:** Accepted
+**Status:** Active
+**Date:** 2026-10-05
+**Applies to:** `package.json`, `packages/`
+**Enforced by:** `tests/workspace.test.ts`, `tests/hooks.test.ts`
+**Revisit when:** Workspace packages require a shared internal runtime package or an external build orchestrator.
 
 ## Context
 

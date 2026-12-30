@@ -1,13 +1,16 @@
 # Skill-owned preparation of local MCP configuration in worktrees
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-26
+**Applies to:** `packages/pi-delegate/skills/delegate-worktree/SKILL.md`
+**Enforced by:** `packages/pi-delegate/tests/worktree-skill.test.ts`, `packages/pi-delegate/tests/delegate.integration.test.ts`
+**Revisit when:** Pi supports cross-worktree local MCP config inheritance natively or delegate runtime assumes worktree setup.
 
 ## Context
 
 The user reported that delegation into a new worktree can fail when the parent project uses an untracked `.pi/mcp.json`. Read-only inspection of `../harbor` found a local MCP configuration defining `codegraph`, with `.pi/` ignored by Git. A worktree created from a commit does not include that ignored file. The current bundled worktree skill has no local MCP configuration preparation step, while child initialization requires inherited tools to be reconstructed and validated. The reported failure has not been reproduced in this refinement.
 
-[ADR 0007](./0007-external-worktree-lifecycle-and-parent-integration.md) and [ADR 0009](./0009-bundled-worktree-skill-without-plugin-git-management.md) keep workspace preparation with the parent following the bundled skill. [Spec 0008](../spec/0008-delegation-cwd-and-bundled-worktree-skill.md) preserves native target-directory discovery/trust and prohibits implicit transfer of the main workspace's uncommitted changes.
+[ADR 0007](./0007-external-worktree-lifecycle-and-parent-integration.md) and [ADR 0009](./0009-bundled-worktree-skill-without-plugin-git-management.md) keep workspace preparation with the parent following the bundled skill. [Spec 0008](../spec/delegate.md) preserves native target-directory discovery/trust and prohibits implicit transfer of the main workspace's uncommitted changes.
 
 The refinement offered A, explicit configuration preparation in the worktree skill, or B, automatic parent MCP configuration inheritance in the delegate runtime. The user selected A. Sources: this refinement conversation; `packages/pi-delegate/skills/delegate-worktree/SKILL.md`; `packages/pi-delegate/src/inheritance.ts`; `packages/pi-delegate/src/child.ts`; and installed Pi MCP/project-trust documentation.
 

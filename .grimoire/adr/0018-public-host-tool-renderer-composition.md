@@ -1,7 +1,10 @@
 # Compose Open TUI tool presentation through the public host renderer API
 
-**Status:** Proposed
+**Status:** Active
 **Date:** 2026-10-12
+**Applies to:** `packages/pi-open-tui/src/tool-presentation.ts`, `packages/pi-open-tui/src/tool-presentation-policy.ts`, `packages/pi-open-tui/package.json`
+**Enforced by:** `packages/pi-open-tui/tests/tool-presentation.integration.test.ts`, `packages/pi-open-tui/tests/tool-presentation-capture.test.ts`
+**Revisit when:** Pi changes `registerToolRenderer` or codemode exposes full nested child results natively.
 **Partially supersedes:** [ADR 0011](./0011-import-upstream-open-tui-extension.md), only its Pi SDK development pin to 1.0.0.
 **Partially superseded by:** [ADR 0019](./0019-universal-tool-presentation-with-specialized-composition.md), only the unknown-schema/specialized-renderer exclusion from enhanced presentation; conservative semantic handling and all other boundaries remain in force.
 
@@ -29,5 +32,5 @@ Sources: `packages/pi-open-tui/package.json`, `packages/pi-delegate/package.json
 - Both packages' development manifests currently pin Pi SDKs to 1.0.0. A workspace upgrade affects their host baseline and requires compatibility verification, not just a cosmetic Open TUI change. Exact dependency edits and test outcomes are not established by this record.
 - Installed Pi 1.1.0 codemode `CodemodeToolDetails.calls` publishes name, compact/truncated argument text, status, completion duration and optional error/cost. Its renderer shows child records and parent output; it does not provide full child results. `dist/extensions/codemode/tool.d.ts`, `renderer.js`, `execute.js` and `docs/codemode.md` supplied the evidence for this boundary.
 - Runtime capability fallback and the existing peer-version declaration must remain consistent; this record does not promise that every future host is compatible.
-- The agreed ordinary-call and codemode display defaults, settings, and acceptance scenarios belong in [Spec 0011](../spec/0011-open-tui-tool-call-presentation.md), not in an expanded architectural UI contract. Exact preview budgets and internal component organization remain implementation details.
+- The agreed ordinary-call and codemode display defaults, settings, and acceptance scenarios belong in [Spec 0011](../spec/open-tui.md), not in an expanded architectural UI contract. Exact preview budgets and internal component organization remain implementation details.
 - Implementation and verification have not started. Proposed records an agreed direction not yet realized in code.

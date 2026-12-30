@@ -2,6 +2,9 @@
 
 **Status:** Superseded
 **Date:** 2026-07-17
+**Applies to:** `packages/pi-delegate/src/rpc.ts`, `packages/pi-delegate/src/inheritance.ts`, `packages/pi-delegate/src/delegate.ts`
+**Enforced by:** `packages/pi-delegate/tests/rpc.test.ts`, `packages/pi-delegate/tests/inheritance.test.ts`, `packages/pi-delegate/tests/delegate.integration.test.ts`
+**Revisit when:** Superseded by ADR 0002 (lifecycle) and ADR 0008 (working directory); revisit core RPC/inheritance boundary only if Pi provides an in-process isolated subagent runtime.
 **Superseded by:** [0002-session-owned-background-delegation](./0002-session-owned-background-delegation.md)
 **Superseded by (working-directory clause only):** [0008-generic-per-delegation-working-directory](./0008-generic-per-delegation-working-directory.md)
 

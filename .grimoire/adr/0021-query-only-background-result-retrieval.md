@@ -1,7 +1,10 @@
 # Query-only background result retrieval
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-12
+**Applies to:** `packages/pi-delegate/src/background.ts`, `packages/pi-delegate/src/delegate.ts`, `packages/pi-delegate/src/tasks.ts`
+**Enforced by:** `packages/pi-delegate/tests/background.test.ts`, `packages/pi-delegate/tests/background.integration.test.ts`
+**Revisit when:** Pi adds opt-in push completion delivery that avoids duplicate model context injection.
 **Supersedes:** [ADR 0002](./0002-session-owned-background-delegation.md), only its automatic model-visible completion delivery, busy-parent follow-up queueing and idle-parent wake-up decisions; and [ADR 0016](./0016-unified-scope-local-task-discovery.md), only its retained automatic completion-delivery responsibility and observations. Execution ownership, task discovery, scope-lifetime result retention, cancellation, steering and accounting boundaries remain unchanged.
 
 ## Context

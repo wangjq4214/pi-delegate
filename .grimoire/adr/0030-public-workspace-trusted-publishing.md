@@ -1,7 +1,11 @@
 # Public workspace packages with trusted publishing
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-26
+**Applies to:** `.github/workflows/release.yml`, `scripts/release.ts`, `docs/releasing.md`
+**Enforced by:** `tests/release.test.ts`
+**Revisit when:** Additional packages (such as `pi-goal` or `pi-btw`) are authorized for public npm release or prerelease channels are needed.
+**Supersedes:** [0014-public-workspace-release-0.2.0](./0014-public-workspace-release-0.2.0.md)
 
 ## Context
 

@@ -1,7 +1,10 @@
 # Bundle a worktree skill without plugin-owned Git management
 
-**Status:** Proposed
+**Status:** Active
 **Date:** 2026-10-04
+**Applies to:** `packages/pi-delegate/skills/delegate-worktree/SKILL.md`, `packages/pi-delegate/package.json`
+**Enforced by:** `packages/pi-delegate/tests/worktree-skill.test.ts`
+**Revisit when:** The worktree workflow is split into a standalone package or replaced by plugin-owned Git management.
 
 ## Context
 
@@ -33,4 +36,4 @@ This distribution decision is additive to ADRs 0007 and 0008 and does not supers
 
 ## Requirements contract (2026-10-05)
 
-[Spec 0008 — Delegation working directory and bundled worktree skill](../spec/0008-delegation-cwd-and-bundled-worktree-skill.md) covers package discoverability and the parent/child workspace-reporting workflow alongside the generic directory capability. The skill and plugin changes remain unimplemented; this record stays Proposed.
+[Spec 0008 — Delegation working directory and bundled worktree skill](../spec/delegate.md) covers package discoverability and the parent/child workspace-reporting workflow alongside the generic directory capability. The skill and plugin changes remain unimplemented; this record stays Proposed.

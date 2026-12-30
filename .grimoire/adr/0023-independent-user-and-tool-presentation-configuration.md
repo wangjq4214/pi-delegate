@@ -1,7 +1,10 @@
 # Independent User and Tool presentation configuration
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-13
+**Applies to:** `packages/pi-open-tui/src/config.ts`, `packages/pi-open-tui/src/settings-command.ts`, `packages/pi-open-tui/src/message-layout.ts`
+**Enforced by:** `packages/pi-open-tui/tests/config.test.ts`, `packages/pi-open-tui/tests/settings-command.test.ts`
+**Revisit when:** Configuration schema breaks backward compatibility in a planned major version.
 
 ## Context
 
@@ -22,5 +25,5 @@ Source: the user's refinement request, “Separate User message and Tool call co
 ## Consequences
 
 - Separating UI labels without separating the underlying shared behavior is insufficient.
-- Detailed presentation controls, the default-value snapshot, and existing-configuration migration semantics belong in [Spec 0013](../spec/0013-configurable-tool-call-box-borders.md), not this architectural record. The user selected the spec-only endpoint on 2026-10-13.
+- Detailed presentation controls, the default-value snapshot, and existing-configuration migration semantics belong in [Spec 0013](../spec/open-tui.md), not this architectural record. The user selected the spec-only endpoint on 2026-10-13.
 - No implementation or verification is claimed. In a clarification on 2026-10-13, the user selected their currently active configuration as the new default baseline. The persisted configuration was read from `C:/Users/Derek Wang/.pi/agent/open-tui.json`; its concrete values remain task requirements rather than architectural decisions.

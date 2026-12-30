@@ -1,6 +1,10 @@
 # Import upstream pi-open-tui as an independent extension
 
-**Status:** Accepted
+**Status:** Active
+**Date:** 2026-10-05
+**Applies to:** `packages/pi-open-tui/`
+**Enforced by:** `packages/pi-open-tui/tests/runtime.test.ts`, `tests/workspace.test.ts`
+**Revisit when:** `pi-open-tui` is rewritten from scratch or no longer tracks upstream Open TUI conventions.
 **Development SDK pin superseded by:** [ADR 0018](./0018-public-host-tool-renderer-composition.md) (2026-10-12), only the Pi SDK development pin to 1.0.0; all other decisions in this record remain in force.
 
 ## Context

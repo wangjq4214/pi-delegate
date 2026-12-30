@@ -51,7 +51,7 @@ bun run --filter @wangjq4214/pi-dollar-skills build
 
 Tests cover parsing, non-destructive completion, real SDK/resource/extension submission into an offline provider (including images, failure handling, steering/follow-up and RPC), actual native/Open TUI editor key paths, native multi-card rendering/click/global expansion, snapshot replay, and Open TUI layout adaptation on regular/fullscreen host renderers (including borders, theme/padding/width changes and cleanup). Terminal scheduling and UI mounting are controlled; these are not pixel/IME tests of a live terminal. Open TUI is a test collaborator, not a package runtime dependency. Actual terminal appearance and IME behavior require a local smoke test.
 
-Runtime contracts are in [spec 0015](../../.grimoire/spec/0015-dollar-skill-invocation.md) and [ADR 0026](../../.grimoire/adr/0026-independent-dollar-skill-extension.md). Public publication is separately authorized by [ADR 0030](../../.grimoire/adr/0030-public-workspace-trusted-publishing.md); see the repository [release guide](../../docs/releasing.md). No account configuration or actual publication is performed by this implementation.
+Runtime contracts are in [dollar-skills spec](../../.grimoire/spec/dollar-skills.md) and [ADR 0026](../../.grimoire/adr/0026-independent-dollar-skill-extension.md). Public publication is separately authorized by [ADR 0030](../../.grimoire/adr/0030-public-workspace-trusted-publishing.md); see the repository [release guide](../../docs/releasing.md). No account configuration or actual publication is performed by this implementation.
 
 ## License
 

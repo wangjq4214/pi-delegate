@@ -1,7 +1,10 @@
 # Share extension-owned Open TUI periodic refresh without merging measurements
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-16
+**Applies to:** `packages/pi-open-tui/src/ui-refresh.ts`, `packages/pi-open-tui/src/index.ts`, `packages/pi-open-tui/src/peek-controller.ts`, `packages/pi-open-tui/src/tool-presentation.ts`
+**Enforced by:** `packages/pi-open-tui/tests/ui-refresh.test.ts`, `packages/pi-open-tui/tests/project-state.integration.test.ts`
+**Revisit when:** Pi exposes a host-wide extension frame-scheduling clock that replaces extension-owned refresh timers.
 **Partially supersedes:** [ADR 0024](./0024-structured-thinking-presentation-and-dynamic-spinner.md), only its independently owned 80ms thinking ticker. Thinking animation remains independent of stream delivery; the native collapsed-label integration boundary is unchanged.
 
 ## Context
@@ -26,7 +29,7 @@ Existing `LatestRefresh` in `src/refresh.ts` coalesces asynchronous Git/runtime 
 - One scheduling owner provides a verifiable place for demand, wakeup and lifecycle accounting without turning the UI clock into an execution scheduler or external-data poller.
 - Fewer independent wakeups/render requests are an intended improvement, not evidence of a measured CPU or latency gain. Verification must compare representative activity and idle behavior; no numeric performance threshold or new fixed cadence was agreed.
 - The exact scheduler API, timer primitive, cadence policy, formatter API and file organization remain implementation details. This record does not authorize private host patches or global interception of `requestRender`.
-- [Spec 0014](../spec/0014-structured-thinking-block-presentation.md) contains the accepted title-tree behavior, compatibility requirements, consumer contracts and verification scenarios. No implementation or QA completion is claimed.
+- [Spec 0014](../spec/open-tui.md) contains the accepted title-tree behavior, compatibility requirements, consumer contracts and verification scenarios. No implementation or QA completion is claimed.
 
 ## Execution evidence — 2026-10-16
 

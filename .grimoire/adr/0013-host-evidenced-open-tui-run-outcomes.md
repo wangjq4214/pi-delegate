@@ -1,7 +1,10 @@
 # Use host-evidenced outcomes at full Open TUI run settlement
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-05
+**Applies to:** `packages/pi-open-tui/src/run-outcome.ts`, `packages/pi-open-tui/src/workline.ts`, `packages/pi-open-tui/src/index.ts`
+**Enforced by:** `packages/pi-open-tui/tests/run-outcome.test.ts`, `packages/pi-open-tui/tests/run-outcome.host.test.ts`, `packages/pi-open-tui/tests/run-outcome.integration.test.ts`
+**Revisit when:** Pi's `AgentSettledEvent` exposes an authoritative terminal outcome covering all cancellation and truncation paths.
 
 ## Context
 

@@ -1,8 +1,11 @@
 # Task-addressed runtime steering within background ownership
 
-**Status:** Superseded
+**Status:** Active
 **Date:** 2026-10-04
-**Superseded by:** [0016-unified-scope-local-task-discovery](./0016-unified-scope-local-task-discovery.md), only for the exclusion of public synchronous task handles. Background-only steering, runner ownership, readiness, receipt, sequencing and lifecycle decisions remain applicable.
+**Applies to:** `packages/pi-delegate/src/steering.ts`, `packages/pi-delegate/src/background.ts`, `packages/pi-delegate/src/runner.ts`
+**Enforced by:** `packages/pi-delegate/tests/steering.test.ts`, `packages/pi-delegate/tests/steering.integration.test.ts`
+**Revisit when:** Pi RPC guarantees synchronous steer consumption or synchronous delegations gain independent task-addressed control.
+**Partially superseded by:** [0016-unified-scope-local-task-discovery](./0016-unified-scope-local-task-discovery.md), only for the exclusion of public synchronous task handles. Background-only steering, runner ownership, readiness, receipt, sequencing and lifecycle decisions remain applicable.
 
 ## Context
 
@@ -32,7 +35,7 @@ Source inspection establishes that raw steer returns `queued` or `handled`, does
 - Tie readiness, control invalidation and cleanup to the existing task/session/branch lifecycle. `agent_settled`, not low-level `agent_end`, closes the execution control boundary; explicit cancellation and ownership invalidation also disable it. A receipt racing settlement is not proof that the instruction was consumed.
 - A manual steering failure alone does not change the task outcome or cancel healthy background execution. Existing task execution, cancellation and transport failure semantics remain authoritative.
 
-This is an additive decision, not a supersession of ADRs 0001–0003. The initialization response, rejection cases and representative acceptance scenarios are ordinary requirements specified in [spec 0005 — Background runtime steering](../spec/0005-background-runtime-steering.md).
+This is an additive decision, not a supersession of ADRs 0001–0003. The initialization response, rejection cases and representative acceptance scenarios are ordinary requirements specified in [spec 0005 — Background runtime steering](../spec/delegate.md).
 
 ## Consequences
 
@@ -44,7 +47,7 @@ This is an additive decision, not a supersession of ADRs 0001–0003. The initia
 
 ## Realization and verification (2026-10-04)
 
-The corrected bullet above described the drafting endpoint. Implementation and real-host verification were subsequently authorized and completed; the requirements contract and its evidence table are in [spec 0005 — Background runtime steering](../spec/0005-background-runtime-steering.md#implementation-verification-2026-10-04).
+The corrected bullet above described the drafting endpoint. Implementation and real-host verification were subsequently authorized and completed; the requirements contract and its evidence table are in [spec 0005 — Background runtime steering](../spec/delegate.md).
 
 Implementation: `src/steering.ts` owns the `SteeringReceipt` union (`accepted` with `queued`/`handled`, plus `not_ready`/`closed`/`failed`/`uncertain`), the narrow `SteeringControl` interface granted to the task owner, and the runner-owned `TaskSteering` boundary with its task-local serialized `tail`, `[pi-delegate instruction]` prefix, readiness (`agent_start` plus confirmed original-task start), and closure on `agent_settled`/`rpc_failure`. `src/background.ts` resolves the task in the owning scope and rejects `unknown_task`, `terminal`, `cancelling` and `closing` work without exposing RPC commands. `src/delegate.ts` registers the parent-only `delegate_steer({ taskId, message })` and wires the control; `src/inheritance.ts` lists it in `DELEGATION_TOOLS` so children cannot discover or call it.
 

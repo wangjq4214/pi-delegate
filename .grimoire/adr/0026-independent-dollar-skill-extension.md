@@ -1,7 +1,10 @@
 # Keep dollar skill invocation in an independent extension
 
-**Status:** Completed
+**Status:** Active
 **Date:** 2026-10-23
+**Applies to:** `packages/pi-dollar-skills/src/`
+**Enforced by:** `packages/pi-dollar-skills/tests/skills.test.ts`, `packages/pi-dollar-skills/tests/host.integration.test.ts`
+**Revisit when:** Pi adopts native `$skill` discovery and injection in core.
 
 ## Context
 
@@ -23,4 +26,4 @@ These boundaries preserve the user's existing editor and keep skill interaction 
 
 - The extension must work with the native editor and coexist with Open TUI through the host's composition seams.
 - Implementation must verify required APIs against its actual supported host versions; the current Open TUI peer range is not evidence of support for this new extension.
-- This record approves boundaries, not an implemented or tested feature. Detailed interaction and acceptance criteria belong in [spec 0015](../spec/0015-dollar-skill-invocation.md).
+- This record approves boundaries, not an implemented or tested feature. Detailed interaction and acceptance criteria belong in [spec 0015](../spec/dollar-skills.md).

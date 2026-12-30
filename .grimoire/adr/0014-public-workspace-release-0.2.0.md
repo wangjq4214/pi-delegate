@@ -1,6 +1,11 @@
 # Public workspace release 0.2.0
 
-**Status:** Accepted
+**Status:** Superseded
+**Date:** 2026-10-06
+**Applies to:** `package.json`, `packages/pi-delegate/package.json`, `packages/pi-open-tui/package.json`
+**Enforced by:** `tests/release.test.ts`
+**Revisit when:** Superseded by ADR 0030 (three-package OIDC trusted publishing).
+**Superseded by:** [0030-public-workspace-trusted-publishing](./0030-public-workspace-trusted-publishing.md)
 
 ## Context
 

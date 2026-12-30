@@ -1,7 +1,10 @@
 # Extension-owned multi-skill presentation
 
-**Status:** Testing
+**Status:** Active
 **Date:** 2026-10-23
+**Applies to:** `packages/pi-dollar-skills/src/skill-message.ts`, `packages/pi-dollar-skills/src/index.ts`
+**Enforced by:** `packages/pi-dollar-skills/tests/skill-message.test.ts`, `packages/pi-dollar-skills/tests/host.integration.test.ts`
+**Revisit when:** Pi's native `parseSkillBlock()` and User message renderer support multiple skill blocks per message.
 
 ## Context
 

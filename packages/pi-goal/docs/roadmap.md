@@ -6,7 +6,7 @@ Make bounded goals easier to revise, observe, and manage while keeping the paren
 
 This document records future capability candidates and their suggested priority, not current features, fixed interfaces, implementation authorization, or release commitments. Agree on each candidate's behavior and lifecycle before implementation.
 
-Current capabilities and limitations are documented in the [README](../README.md); requirements and verification evidence remain in [Spec 0019](../../../.grimoire/spec/0019-bounded-goals-on-delegate.md). Remove delivered candidates from this roadmap rather than accumulating a completed-feature inventory. Removal does not imply new verification or user acceptance.
+Current capabilities and limitations are documented in the [README](../README.md); requirements and verification evidence remain in [the goal spec](../../../.grimoire/spec/goal.md). Remove delivered candidates from this roadmap rather than accumulating a completed-feature inventory. Removal does not imply new verification or user acceptance.
 
 ## Comparison baseline
 
