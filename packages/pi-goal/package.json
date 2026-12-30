@@ -1,6 +1,6 @@
 {
 	"name": "@wangjq4214/pi-goal",
-	"version": "0.6.1",
+	"version": "0.6.2",
 	"license": "MIT",
 	"type": "module",
 	"description": "Bounded, globally persisted goals coordinated through pi-delegate.",
@@ -37,7 +37,7 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@wangjq4214/pi-delegate": "0.6.1",
+		"@wangjq4214/pi-delegate": "0.6.2",
 		"typebox": "1.3.27"
 	},
 	"peerDependencies": {

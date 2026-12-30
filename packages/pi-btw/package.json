@@ -32,7 +32,7 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@wangjq4214/pi-delegate": "0.6.1"
+		"@wangjq4214/pi-delegate": "0.6.2"
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-coding-agent": ">=1.9.0",
